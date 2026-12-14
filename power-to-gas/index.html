@@ -182,7 +182,7 @@ html.klein .dlg{width:94vw;padding:14px}
 <!-- Station 1 -->
 <div class="st scroll" data-s="1">
   <div class="cols">
-    <div class="slot"></div>
+    <div><div class="slot"></div><div class="task cmbox" data-cm="1" style="margin-top:12px"></div></div>
     <div class="ctl">
       <div class="task" style="margin:0"><div class="q"><span class="nr">1</span>Schalte den Strom ein und erhöhe die Spannung. Was passiert ohne Natriumsulfat? In welchem Volumenverhältnis entstehen die Gase?</div></div>
       <label>Stromquelle
@@ -199,7 +199,6 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="row"><button class="btn ghost" id="rst">Rohre leeren</button></div>
       <div class="fb" id="msg1"></div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="1" placeholder="Was beobachtest du an den Elektroden? Was passiert ohne Natriumsulfat? In welchem Volumenverhältnis entstehen die Gase?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="1">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="1"></span></div></div>
-      <div class="task cmbox" data-cm="1"></div>
     </div>
   </div>
 </div>
@@ -210,7 +209,7 @@ html.klein .dlg{width:94vw;padding:14px}
 .res{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:48px;font-weight:700}</style>
 <div class="st scroll" data-s="2">
   <div class="cols">
-    <div class="slot"></div>
+    <div><div class="slot"></div><div class="task cmbox" data-cm="2" style="margin-top:12px"></div></div>
     <div>
       <div class="task"><div class="q"><span class="nr">2</span>Sammle in jedem Rohr mindestens 8 mL Gas. Öffne dann den Hahn und führe eine Nachweisreaktion durch. Welches Gas ist Wasserstoff, welches Sauerstoff?</div>
         <div class="small">Gas A: <b id="vL2">0,0 mL</b> · Gas B: <b id="vR2">0,0 mL</b></div></div>
@@ -225,7 +224,6 @@ html.klein .dlg{width:94vw;padding:14px}
         <div class="res" id="resR">Noch kein Test durchgeführt.</div>
       </div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="2" placeholder="Welche Probe hast du bei Gas A und Gas B durchgeführt? Was hast du beobachtet? Welches Gas ist es jeweils?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="2">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="2"></span></div></div>
-      <div class="task cmbox" data-cm="2"></div>
     </div>
   </div>
 </div>
@@ -265,6 +263,7 @@ html.klein .dlg{width:94vw;padding:14px}
         <div class="bars" id="comp"></div>
         <div class="fb" id="st3"></div>
       </div>
+      <div class="task cmbox" data-cm="3" style="margin-top:12px"></div>
     </div>
     <div class="ctl">
       <div class="task" style="margin:0"><div class="q"><span class="nr">3</span>Wasserstoff reagiert mit Kohlenstoffdioxid (z. B. aus einer Biogasanlage) zu Methan und Wasser. Stelle die Bedingungen so ein, dass mindestens 90 % Methan entstehen – dann darf das Gas ins Erdgasnetz.</div></div>
@@ -275,7 +274,6 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="row"><button class="btn" data-m="brenn">Brennprobe</button><button class="btn" data-m="kalk">Verbrennungsgase in Kalkwasser</button></div>
       <div class="res" id="resM">Prüfe das Produktgas, sobald Methan entsteht.</div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="3" placeholder="Unter welchen Bedingungen entsteht viel Methan? Was passiert ohne Katalysator? Was zeigen Brennprobe und Kalkwasserprobe?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="3">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="3"></span></div></div>
-      <div class="task cmbox" data-cm="3"></div>
     </div>
   </div>
 </div>
@@ -292,17 +290,18 @@ html.klein .es{grid-template-columns:minmax(0,1fr) 4.5em}html.klein .es i{grid-c
 <div class="st scroll" data-s="4">
   <div class="task"><div class="q"><span class="nr">4</span>Vergleiche beide Speicherwege: Wie viel von 100 kWh Überschussstrom kommt am Ende wieder als Strom heraus? Notiere einen Vorteil und einen Nachteil von Power-to-Gas.</div></div>
   <div class="cols">
-    <div class="task">
+    <div><div class="task" style="margin:0">
       <div class="row" role="group" aria-label="Speicherweg"><button class="btn" id="pH">Wasserstoff speichern</button><button class="btn" id="pM">Methan ins Erdgasnetz</button></div>
       <div class="est" id="esteps"></div>
       <p class="small" style="margin:12px 0 0">Gerundete Richtwerte, für den Unterricht vereinfacht.</p>
+    </div>
+    <div class="task cmbox" data-cm="4" style="margin-top:12px"></div>
     </div>
     <div>
       <div class="big" id="endE">33 kWh</div>
       <p class="lead" style="margin:4px 0 12px">kommen von 100 kWh wieder als Strom zurück.</p>
       <div class="box">Ein Akku schafft rund 90 % – speichert aber nur für Stunden bis Tage. Power-to-Gas verliert viel Energie, kann dafür sehr große Mengen über Monate speichern, etwa vom windreichen Herbst bis in den Winter. Methan passt außerdem in das vorhandene Erdgasnetz mit seinen großen Speichern.</div>
       <div class="task notiz"><div class="q">✎ Meine Auswertung</div><textarea class="nz" data-n="4" placeholder="Wie viel Energie kommt bei beiden Wegen zurück?&#10;Vorteil von Power-to-Gas: …&#10;Nachteil: …"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="4">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="4"></span></div></div>
-      <div class="task cmbox" data-cm="4"></div>
     </div>
   </div>
 </div>
