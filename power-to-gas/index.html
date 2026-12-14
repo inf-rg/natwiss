@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Power-to-Gas-Labor</title>
+<meta name="claude:search" content="Interaktive Lernkarte für Chemie Klasse 9 im iPad-Kartenformat mit Menüleiste und Schritt-Navigation: ein virtuelles Power-to-Gas-Labor. Lernende zerlegen Wasser im Hofmannschen Apparat, weisen Wasserstoff und Sauerstoff nach, betreiben einen Methanisierungsreaktor, vergleichen die Energiebilanz, gleichen Reaktionsgleichungen aus und legen eine Concept Map an. Mit Laborprotokoll und Lernstand zum Sichern.">
+<link href="../assets/css/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe6ee;--card:#fff;--ink:#14233a;--deep:#12355b;--acc:#ffc928;--soft:#eef3f8;--orange:#f58220;--blue:#7fc4ea;--green:#2f9e55;--red:#c0392b;--grey:#5b6f86;--line:#d5dee8;--paper:#fffdf6;--water:#a9d8ec}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);-webkit-tap-highlight-color:transparent}
+body{font:16px/1.45 Nunito,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1024px;height:768px;background:var(--card);overflow:hidden;transform-origin:0 0}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<style>
+.top{position:absolute;left:0;right:0;top:0;height:58px;background:var(--deep);color:#fff;display:flex;align-items:center;padding:0 14px 0 18px;gap:12px;z-index:20}
+.burger{width:40px;height:38px;border:0;border-radius:9px;background:var(--blue);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;flex:none}
+.burger i{display:block;width:18px;height:2.5px;border-radius:2px;background:var(--deep)}
+.burger.open{background:var(--acc)}
+.top .tag{background:var(--acc);color:var(--deep);font-weight:900;font-size:13px;height:24px;padding:2px 11px 0;border-radius:12px;white-space:nowrap;display:inline-flex;align-items:center;flex:none}
+.top h1{margin:0;font-size:21px;font-weight:900;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:5px;flex:none}
+.steps button{height:34px;min-width:34px;padding:0 10px;border:0;border-radius:17px;background:#244d78;color:#cfe2f3;font:900 14px Nunito,sans-serif;white-space:nowrap}
+.steps button.done{background:#2b6e4a;color:#fff}
+.steps button.cur{background:var(--acc);color:var(--deep)}
+#menu{position:absolute;left:12px;top:54px;width:350px;max-height:690px;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.35);padding:8px;z-index:60;display:none}
+#menu.open{display:block}
+#menu h3{margin:6px 8px;font-size:13px;font-weight:900;color:var(--grey)}
+#menu button.lnk{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:5px 10px;border:0;background:none;border-radius:8px;color:var(--deep);font-weight:800;font-size:14.5px;text-align:left}
+#menu button.lnk:hover{background:var(--soft)}#menu button.lnk.cur{background:#fff3cd}
+#menu .n{width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none}
+#menu .n.done{background:var(--green)}
+#menu .sep{border-top:1px solid #e3e9f0;margin:6px 4px}
+#menu .info{padding:4px 10px;font-size:12.5px;color:var(--grey);font-weight:700}
+#main{position:absolute;left:0;right:0;top:58px;bottom:62px;overflow:hidden}
+.st{display:none}.st.on{display:block}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:16px 24px 22px;-webkit-overflow-scrolling:touch}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+h2{margin:0 0 10px;font-size:23px;font-weight:900;color:var(--deep);line-height:1.2}
+h3{margin:0 0 8px;font-size:17px;font-weight:900;color:var(--deep)}
+p{margin:0 0 10px}.lead{font-size:17.5px;font-weight:700}
+.box{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.box.blue{background:#eaf5fc;border-color:#b6dbf1}.box.yellow{background:#fff6d6;border-color:#f3d77a}.box.green{background:#e7f6ec;border-color:#9fd6b1}
+.task{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.task>.q{font-weight:800;margin-bottom:8px}
+.nr{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:13px;background:var(--deep);color:#fff;font-size:13px;margin-right:6px;padding:0 6px;font-weight:900}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--blue);color:var(--deep);font-weight:900;font-size:15px}
+.btn.or{background:var(--orange);color:#fff;box-shadow:0 3px 0 #c45f0c}
+.btn.deep{background:var(--deep);color:#fff}.btn.ghost{background:var(--soft)}.btn.on{background:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid #b9c8d8;background:#fff;border-radius:18px;min-height:40px;padding:3px 13px;font-weight:800;font-size:14.5px;color:var(--deep);text-align:left}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.chip.ok{background:var(--green);border-color:var(--green);color:#fff}
+.chip.no{background:#fde8e6;border-color:var(--red);color:var(--red)}
+.fb{margin-top:8px;font-weight:800;border-radius:9px;padding:6px 10px;display:none}
+.fb.ok{display:block;background:#e7f6ec;color:#1d6b3a}.fb.no{display:block;background:#fde8e6;color:#9b2c20}.fb.hint{display:block;background:#fff6d6;color:#6b4e00}
+small,.small{font-size:13.5px;color:var(--grey);font-weight:700}
+input[type=text],textarea{width:100%;border:2px solid #b9c8d8;border-radius:9px;background:#fff;padding:8px 10px;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+select{min-height:44px;border:2px solid #b9c8d8;border-radius:9px;background:#fff;padding:0 10px;font-weight:700;width:100%}
+input[type=range]{width:100%;accent-color:var(--orange);height:34px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--orange);flex:none}
+.ctl{display:grid;gap:10px}
+.ctl label{display:block;font-weight:800;color:var(--deep)}.ctl label select,.ctl label input[type=range]{display:block;margin-top:2px}
+.ctl label.chk{display:flex;align-items:center;gap:10px}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m{background:var(--soft);border-radius:10px;padding:7px 11px}
+.m b{display:block;font-size:23px;font-weight:900;color:var(--deep);line-height:1.15}
+.m span{font-size:13px;font-weight:700;color:var(--grey)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:62px;background:var(--soft);border-top:2px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:10}
+.bar .mid{flex:1;display:flex;justify-content:center;gap:8px}
+.ov{position:absolute;inset:0;background:rgba(10,25,45,.55);z-index:80;display:flex;align-items:center;justify-content:center}
+.dlg{width:720px;max-width:94%;max-height:90%;overflow:auto;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.dlg .close{float:right;margin-left:10px}
+.proof{color:#1d6b3a;font-weight:900}
+html.klein .top{height:52px;padding:0 10px;gap:8px}html.klein .top h1,html.klein .top .tag{display:none}
+html.klein .steps{flex:1;overflow-x:auto;justify-content:flex-end}html.klein .steps button{min-width:30px;padding:0 8px;font-size:12.5px}
+html.klein #main{top:52px;bottom:58px}html.klein .scroll{padding:12px 12px 20px}
+html.klein .cols{grid-template-columns:minmax(0,1fr)}html.klein h2{font-size:20px}
+html.klein .bar{height:58px;padding:0 8px;gap:6px}html.klein .bar .btn{padding:0 10px;font-size:14px}
+html.klein .bar .mid .lbl{display:none}
+html.klein #menu{left:6px;right:6px;width:auto;max-height:80vh}
+html.klein .dlg{width:94vw;padding:14px}
+</style>
+
+<header class="top">
+  <button class="burger" id="burger" aria-label="Menü" aria-expanded="false"><i></i><i></i><i></i></button>
+  <span class="tag">Chemie 9</span>
+  <h1 id="titel">Power-to-Gas-Labor</h1>
+  <nav class="steps" id="steps" aria-label="Stationen"></nav>
+</header>
+<nav id="menu" aria-label="Menü"></nav>
+
+<main id="main">
+
+<!-- Start -->
+<style>
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:6px 0 14px}
+.chain button{flex:1 1 120px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 6px;font-weight:800;font-size:13.5px;color:var(--deep);line-height:1.2}
+.chain button svg{width:58px;height:46px}
+.chain .pf{align-self:center;color:var(--grey);font-weight:900;font-size:18px;flex:none}
+.kann{margin:0;padding-left:20px}.kann li{margin:3px 0;font-weight:700}
+</style>
+<div class="st scroll" data-s="0">
+  <h2>Power-to-Gas: Aus Überschussstrom wird Gas</h2>
+  <p class="lead">An windigen, sonnigen Tagen liefern Windräder und Solaranlagen oft mehr Strom, als gebraucht wird. Beim Power-to-Gas-Verfahren zerlegt dieser Strom Wasser. Der Wasserstoff wird gespeichert oder mit Kohlenstoffdioxid zu Methan umgesetzt – dem Hauptbestandteil von Erdgas.</p>
+  <div class="chain" id="chain"></div>
+  <div class="cols">
+    <div class="box blue">
+      <h3>Das kannst du nach dieser Lernkarte</h3>
+      <ul class="kann">
+        <li>die Elektrolyse von Wasser durchführen und beschreiben</li>
+        <li>Wasserstoff und Sauerstoff nachweisen</li>
+        <li>die Bedingungen der Methanisierung erklären (Katalysator, Temperatur, Verhältnis)</li>
+        <li>Reaktionsgleichungen aufstellen und ausgleichen</li>
+        <li>Vor- und Nachteile von Power-to-Gas als Energiespeicher bewerten</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box yellow"><b>Im echten Labor:</b> Schutzbrille tragen. Knallgasprobe nur mit kleinen Gasmengen im Reagenzglas, Öffnung von allen Personen weg halten.</div>
+      <div class="task"><div class="q">Dein Name (für Protokoll und Lernstand)</div><input type="text" id="name" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Vorname Nachname"></div>
+      <p class="small">Dein Lernstand bleibt auf diesem Gerät. Sichern kannst du ihn über ☰ → »Lernstand speichern«. Neue Begriffe aus jeder Station ordnest du in deiner Concept Map (✱).</p>
+    </div>
+  </div>
+</div>
+
+<!-- Apparatur (wird zwischen Station 1 und 2 verschoben) -->
+<style>
+.app{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.app svg{width:100%;height:auto;display:block;max-height:470px}
+.tl{font:800 13px Nunito,sans-serif;fill:var(--deep)}.ts{font:700 12.5px Nunito,sans-serif;fill:var(--grey)}
+.glass{fill:none;stroke:#6f8399;stroke-width:2}.wat{fill:var(--water)}.gasf{fill:#f7fbfd}
+.flash{animation:fl 1.3s ease}@keyframes fl{0%,100%{opacity:0}20%{opacity:1}}
+</style>
+<div id="appCard" class="app">
+  <svg id="hof" viewBox="0 0 360 432" role="img" aria-label="Hofmannscher Wasserzersetzungsapparat">
+    <circle id="flL" cx="80" cy="12" r="15" fill="#ffd166" opacity="0"/>
+    <circle id="flR" cx="270" cy="12" r="15" fill="#ff9f1c" opacity="0"/>
+    <rect x="72" y="16" width="16" height="22" rx="3" fill="#6f8399"/>
+    <rect x="262" y="16" width="16" height="22" rx="3" fill="#6f8399"/>
+    <rect x="60" y="38" width="40" height="268" class="wat"/><rect id="gL" x="60" y="38" width="40" height="0" class="gasf"/>
+    <rect x="60" y="38" width="40" height="268" rx="4" class="glass"/>
+    <rect x="250" y="38" width="40" height="268" class="wat"/><rect id="gR" x="250" y="38" width="40" height="0" class="gasf"/>
+    <rect x="250" y="38" width="40" height="268" rx="4" class="glass"/>
+    <clipPath id="cb"><rect id="cbr" x="140" y="200" width="70" height="120"/></clipPath>
+    <circle cx="175" cy="56" r="34" fill="#f7fbfd"/>
+    <rect id="wM" x="161" y="150" width="28" height="160" class="wat"/>
+    <circle cx="175" cy="56" r="34" class="wat" clip-path="url(#cb)"/>
+    <circle cx="175" cy="56" r="34" class="glass"/>
+    <rect x="161" y="88" width="28" height="220" class="glass"/>
+    <rect x="60" y="300" width="230" height="30" class="wat"/>
+    <path d="M60 300 V330 H290 V300" class="glass"/>
+    <rect x="74" y="262" width="12" height="34" fill="#5b6770"/><rect x="264" y="262" width="12" height="34" fill="#5b6770"/>
+    <g id="bub"></g><g id="scale"></g>
+    <path d="M80 330 V370 H150" fill="none" stroke="#2b6fd6" stroke-width="3"/>
+    <path d="M270 330 V370 H210" fill="none" stroke="#d62b2b" stroke-width="3"/>
+    <rect x="140" y="352" width="80" height="38" rx="8" fill="var(--deep)"/>
+    <text x="180" y="376" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" id="srcTxt">Windrad</text>
+    <text x="80" y="406" text-anchor="middle" class="tl">Minuspol (–)</text>
+    <text x="270" y="406" text-anchor="middle" class="tl">Pluspol (+)</text>
+    <text x="80" y="425" text-anchor="middle" class="ts" id="labL">Gas A</text>
+    <text x="270" y="425" text-anchor="middle" class="ts" id="labR">Gas B</text>
+  </svg>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <button class="btn or" id="go">Strom einschalten</button>
+    <span class="small">Zeitraffer: 1 s im Labor = 8 s echte Zeit</span>
+  </div>
+</div>
+
+<!-- Station 1 -->
+<div class="st scroll" data-s="1">
+  <div class="cols">
+    <div class="slot"></div>
+    <div class="ctl">
+      <div class="task" style="margin:0"><div class="q"><span class="nr">1</span>Schalte den Strom ein und erhöhe die Spannung. Was passiert ohne Natriumsulfat? In welchem Volumenverhältnis entstehen die Gase?</div></div>
+      <label>Stromquelle
+        <select id="src"><option value="Windrad">Windrad (Überschussstrom)</option><option value="Solar">Solaranlage (Überschussstrom)</option></select>
+      </label>
+      <label>Spannung: <span id="uTxt">6,0 V</span><input type="range" id="u" min="0" max="12" step="0.1" value="6"></label>
+      <label class="chk"><input type="checkbox" id="salt"> etwas Natriumsulfat im Wasser gelöst</label>
+      <div class="meters">
+        <div class="m"><span>Stromstärke</span><b id="iTxt">0,00 A</b></div>
+        <div class="m"><span>Verhältnis A : B</span><b id="ratio">–</b></div>
+        <div class="m"><span>Gas A (Minuspol)</span><b id="vL">0,0 mL</b></div>
+        <div class="m"><span>Gas B (Pluspol)</span><b id="vR">0,0 mL</b></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="rst">Rohre leeren</button></div>
+      <div class="fb" id="msg1"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Station 2 -->
+<style>.res{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:48px;font-weight:700}</style>
+<div class="st scroll" data-s="2">
+  <div class="cols">
+    <div class="slot"></div>
+    <div>
+      <div class="task"><div class="q"><span class="nr">2</span>Sammle in jedem Rohr mindestens 8 mL Gas. Öffne dann den Hahn und führe eine Nachweisreaktion durch. Welches Gas ist Wasserstoff, welches Sauerstoff?</div>
+        <div class="small">Gas A: <b id="vL2">0,0 mL</b> · Gas B: <b id="vR2">0,0 mL</b></div></div>
+      <div class="task">
+        <h3>Gas A (Minuspol)</h3>
+        <div class="row"><button class="btn" data-t="glimm" data-s="L">Glimmspanprobe</button><button class="btn" data-t="knall" data-s="L">Knallgasprobe</button></div>
+        <div class="res" id="resL">Noch kein Test durchgeführt.</div>
+      </div>
+      <div class="task">
+        <h3>Gas B (Pluspol)</h3>
+        <div class="row"><button class="btn" data-t="glimm" data-s="R">Glimmspanprobe</button><button class="btn" data-t="knall" data-s="R">Knallgasprobe</button></div>
+        <div class="res" id="resR">Noch kein Test durchgeführt.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Station 3 -->
+<style>
+.rx svg{width:100%;height:auto;display:block}
+.bars{display:grid;gap:7px;margin-top:6px}
+.br{display:grid;grid-template-columns:8.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14.5px;font-weight:700}
+.br i{display:block;height:22px;border-radius:6px;transition:width .4s}
+.br em{font-style:normal;text-align:right;font-weight:900;color:var(--deep)}
+</style>
+<div class="st scroll" data-s="3">
+  <div class="cols">
+    <div>
+      <div class="app rx">
+        <svg id="reak" viewBox="0 0 540 230" role="img" aria-label="Methanisierungsreaktor">
+          <path d="M20 60 H110 L140 110" fill="none" stroke="#9fb0c2" stroke-width="8" stroke-linecap="round"/>
+          <path d="M20 160 H110 L140 110" fill="none" stroke="#9fb0c2" stroke-width="8" stroke-linecap="round"/>
+          <text x="20" y="46" class="tl">Wasserstoff H₂</text>
+          <text x="20" y="186" class="tl">Kohlenstoffdioxid CO₂</text>
+          <rect x="140" y="78" width="230" height="64" rx="14" fill="#eaf5fc" stroke="#6f8399" stroke-width="2"/>
+          <g id="cat"></g><g id="coil"></g>
+          <text x="255" y="66" text-anchor="middle" class="tl">Reaktor</text>
+          <text x="255" y="178" text-anchor="middle" class="ts" id="tSvg">20 °C</text>
+          <path d="M370 110 H420" stroke="#9fb0c2" stroke-width="8" stroke-linecap="round"/>
+          <rect x="420" y="84" width="40" height="70" rx="8" fill="none" stroke="#6f8399" stroke-width="2"/>
+          <text x="440" y="74" text-anchor="middle" class="ts">Kühler</text>
+          <g id="drops"></g>
+          <path d="M460 110 H525" stroke="#9fb0c2" stroke-width="8" stroke-linecap="round"/>
+          <text x="525" y="96" text-anchor="end" class="ts">Netz</text>
+          <g id="dots"></g>
+        </svg>
+      </div>
+      <div class="task" style="margin-top:12px">
+        <div class="q" style="margin-bottom:2px">Produktgas nach dem Kühler (ohne Wasser)</div>
+        <div class="bars" id="comp"></div>
+        <div class="fb" id="st3"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="task" style="margin:0"><div class="q"><span class="nr">3</span>Wasserstoff reagiert mit Kohlenstoffdioxid (z. B. aus einer Biogasanlage) zu Methan und Wasser. Stelle die Bedingungen so ein, dass mindestens 90 % Methan entstehen – dann darf das Gas ins Erdgasnetz.</div></div>
+      <label>Verhältnis H₂ : CO₂ = <span id="rTxt">2 : 1</span><input type="range" id="r" min="1" max="6" step="0.5" value="2"></label>
+      <label>Temperatur: <span id="tTxt">20 °C</span><input type="range" id="t" min="20" max="700" step="10" value="20"></label>
+      <label class="chk"><input type="checkbox" id="ni"> Nickel-Katalysator einsetzen</label>
+      <div class="small" id="hint3"></div>
+      <div class="row"><button class="btn" data-m="brenn">Brennprobe</button><button class="btn" data-m="kalk">Verbrennungsgase in Kalkwasser</button></div>
+      <div class="res" id="resM">Prüfe das Produktgas, sobald Methan entsteht.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Station 4 -->
+<style>
+.est{display:grid;gap:9px;margin-top:12px}
+.es{display:grid;grid-template-columns:12.5em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-weight:700}
+.es i{display:block;height:26px;border-radius:6px;background:var(--orange);transition:width .5s}
+.es em{font-style:normal;font-weight:900;color:var(--deep);text-align:right}
+html.klein .es{grid-template-columns:minmax(0,1fr) 4.5em}html.klein .es i{grid-column:1/-1;order:3}
+.big{font-size:56px;font-weight:900;color:var(--orange);line-height:1}
+</style>
+<div class="st scroll" data-s="4">
+  <div class="task"><div class="q"><span class="nr">4</span>Vergleiche beide Speicherwege: Wie viel von 100 kWh Überschussstrom kommt am Ende wieder als Strom heraus? Notiere einen Vorteil und einen Nachteil von Power-to-Gas.</div></div>
+  <div class="cols">
+    <div class="task">
+      <div class="row" role="group" aria-label="Speicherweg"><button class="btn" id="pH">Wasserstoff speichern</button><button class="btn" id="pM">Methan ins Erdgasnetz</button></div>
+      <div class="est" id="esteps"></div>
+      <p class="small" style="margin:12px 0 0">Gerundete Richtwerte, für den Unterricht vereinfacht.</p>
+    </div>
+    <div>
+      <div class="big" id="endE">33 kWh</div>
+      <p class="lead" style="margin:4px 0 12px">kommen von 100 kWh wieder als Strom zurück.</p>
+      <div class="box">Ein Akku schafft rund 90 % – speichert aber nur für Stunden bis Tage. Power-to-Gas verliert viel Energie, kann dafür sehr große Mengen über Monate speichern, etwa vom windreichen Herbst bis in den Winter. Methan passt außerdem in das vorhandene Erdgasnetz mit seinen großen Speichern.</div>
+      <div class="task"><div class="q">Vorteil und Nachteil – in deinen Worten</div><textarea id="bew" placeholder="Vorteil: …&#10;Nachteil: …"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- Station 5 -->
+<style>
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:20px;font-weight:800;margin:6px 0 12px}
+.eq input{width:2.6em;height:44px;text-align:center;border:2px solid #b9c8d8;border-radius:8px;font-weight:900;font-size:19px}
+.qz{margin-bottom:12px}
+</style>
+<div class="st scroll" data-s="5">
+  <div class="cols">
+    <div>
+      <div class="task">
+        <div class="q"><span class="nr">5a</span>Gleiche die Reaktionsgleichungen aus.</div>
+        <div class="small">Wasser → Wasserstoff + Sauerstoff</div>
+        <div class="eq"><input id="a1" inputmode="numeric" aria-label="Koeffizient Wasser"> H₂O → <input id="a2" inputmode="numeric" aria-label="Koeffizient Wasserstoff"> H₂ + <input id="a3" inputmode="numeric" aria-label="Koeffizient Sauerstoff"> O₂</div>
+        <div class="small">Kohlenstoffdioxid + Wasserstoff → Methan + Wasser</div>
+        <div class="eq">CO₂ + <input id="b1" inputmode="numeric" aria-label="Koeffizient Wasserstoff"> H₂ → CH₄ + <input id="b2" inputmode="numeric" aria-label="Koeffizient Wasser"> H₂O</div>
+        <div class="row"><button class="btn or" id="chk">Prüfen</button></div>
+        <div class="fb" id="eqfb"></div>
+        <p class="small" style="margin:8px 0 0">Tipp: Zähle jede Atomsorte links und rechts. Den Koeffizienten 1 darfst du eintragen.</p>
+      </div>
+    </div>
+    <div class="task">
+      <div class="q"><span class="nr">5b</span>Teste dein Wissen.</div>
+      <div id="quiz"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Concept Map -->
+<style>
+.cm{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 250px}
+.cm-area{position:relative;overflow:auto;min-height:0;-webkit-overflow-scrolling:touch;background:#f7fafc;background-image:radial-gradient(#d5dee8 1px,transparent 1px);background-size:22px 22px;touch-action:pan-x pan-y}
+.cm-canvas{position:absolute;left:0;top:0;width:774px;height:648px;transform-origin:0 0}
+.cm-ebene{position:absolute;left:0;top:0;width:774px;height:648px}
+.cm-ebene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cm-node{position:absolute;transform:translate(-50%,-50%);padding:6px 11px;border-radius:10px;background:#fff;border:2.5px solid var(--deep);font-weight:900;font-size:14.5px;color:var(--deep);white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.cm-node.eigen{border-style:dashed}
+.cm-node.frage{border-style:dashed;border-color:#8a99ab;color:#4b5c70;font-style:italic}
+.cm-node.text{white-space:pre-wrap;max-width:250px;text-align:left;font-weight:600;font-size:13.5px;line-height:1.35;background:#fffdf6;border:2px solid #c9b77a;border-radius:6px;color:#3a3220}
+.cm-node.zentrum{background:var(--deep);color:#fff;font-size:16px}
+.cm-node.sel{box-shadow:0 0 0 4px var(--acc)}
+.cm-side{border-left:2px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.cm-side .hd{padding:10px 12px 6px;font-weight:900;color:var(--deep)}
+.cm-side .list{flex:1;overflow:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:5px}
+.cm-side .item{border:2px solid #b9c8d8;border-radius:9px;background:#fff;min-height:36px;padding:5px 9px;font-weight:800;font-size:14px;text-align:left;color:var(--deep)}
+.cm-side .haken{color:var(--green);font-weight:900;margin-left:4px}
+.cm-tools{padding:8px 10px;border-top:2px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.cm-tools .btn{min-height:38px;padding:0 10px;font-size:13.5px}
+.cm-hint{position:absolute;left:12px;top:10px;right:12px;font-weight:800;color:var(--grey);font-size:14px;pointer-events:none}
+.cm-status{position:absolute;left:12px;bottom:10px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:800;font-size:13.5px;color:var(--deep)}
+html.hoch .cm,html.klein .cm{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 210px}
+html.hoch .cm-side,html.klein .cm-side{border-left:0;border-top:2px solid var(--line)}
+html.hoch .cm-side .list,html.klein .cm-side .list{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+html.hoch .cm-side .list .small,html.klein .cm-side .list .small{width:100%}
+</style>
+<div class="st" data-s="6" style="position:absolute;inset:0" id="cmHost"></div>
+
+</main>
+
+<footer class="bar">
+  <button class="btn ghost" id="prev">← Zurück</button>
+  <div class="mid">
+    <button class="btn" id="protBtn">📋<span class="lbl"> Laborprotokoll</span></button>
+    <button class="btn" id="cmBtn">✱<span class="lbl"> Concept Map</span></button>
+  </div>
+  <button class="btn or" id="next">Weiter →</button>
+</footer>
+
+</div></div>
+
+<script>
+{
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>[...(r||document).querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de=(n,d=1)=>n.toFixed(d).replace('.',',');
+
+/* ---------- Lernstand ---------- */
+const KEY='inf-rg-ptg9:lernstand';
+function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:[],pfade:{},bew:'',eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
+let L;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){L=null}
+if(!L||L.app!=='inf-rg-ptg9')L=leer();
+let tmr;function save(){clearTimeout(tmr);tmr=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}},150)}
+addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
+
+/* ---------- Skalierung wie in inf-rg/9-10 ---------- */
+let SKALA=1;
+function scale(){
+  const st=$('#stage'),w=innerWidth,hh=innerHeight,klein=w<640||hh<480;
+  document.documentElement.classList.toggle('klein',klein);
+  SKALA=klein?1:Math.min(w/800,hh/768);
+  document.documentElement.classList.toggle('hoch',!klein&&hh>w*1.1);
+  st.style.width=(w/SKALA)+'px';st.style.height=(hh/SKALA)+'px';
+  st.style.transform=SKALA===1?'none':'scale('+SKALA+')';
+  dispatchEvent(new CustomEvent('kartegroesse'));
+}
+addEventListener('resize',scale);scale();
+
+/* ---------- Dialog ---------- */
+function dialog(html){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML='<div class="dlg"><button class="btn ghost close">Schließen ✕</button>'+html+'</div>';
+  $('#stage').appendChild(ov);
+  const zu=()=>ov.remove();
+  $('.close',ov).onclick=zu;ov.addEventListener('click',e=>{if(e.target===ov)zu()});
+  return{el:$('.dlg',ov),zu};
+}
+
+/* ---------- Protokoll ---------- */
+function log(t){if(L.prot.includes(t))return;L.prot.push(t);save()}
+function protText(){return 'Laborprotokoll Power-to-Gas'+(L.name?' – '+L.name:'')+'\n'+L.prot.map((p,i)=>(i+1)+'. '+p).join('\n')}
+function protokoll(){
+  const d=dialog('<h2>Mein Laborprotokoll</h2><p class="small">Deine Beobachtungen werden beim Experimentieren automatisch notiert.</p>'+
+    (L.prot.length?'<ol>'+L.prot.map(p=>'<li style="margin-bottom:6px">'+esc(p)+'</li>').join('')+'</ol>':'<p>Noch keine Einträge – starte mit Station 1.</p>')+
+    '<div class="row"><button class="btn or" id="pcopy">Protokoll kopieren</button><span class="small" id="pmsg"></span></div>');
+  $('#pcopy',d.el).onclick=async()=>{try{await navigator.clipboard.writeText(protText());$('#pmsg',d.el).textContent='Kopiert – z. B. in OneNote einfügen.'}catch(e){$('#pmsg',d.el).textContent='Kopieren nicht möglich.'}};
+}
+
+/* ---------- Stationen & Navigation ---------- */
+const STEPS=[['⌂','Power-to-Gas-Labor','Start'],['1','Station 1: Wasser zerlegen','Elektrolyse von Wasser'],['2','Station 2: Gase nachweisen','Nachweis der Gase'],['3','Station 3: Methanisierung','Aus Wasserstoff wird Methan'],['4','Station 4: Energiebilanz','Lohnt sich das?'],['5','Station 5: Ergebnisse sichern','Gleichungen & Quiz'],['✱','Meine Concept Map','Meine Concept Map']];
+function done(n){if(!L.done[n]){L.done[n]=true;save();pills()}}
+function pills(){
+  $('#steps').innerHTML=STEPS.map((s,i)=>'<button data-i="'+i+'" class="'+(i===L.schritt?'cur':L.done[i]?'done':'')+'" aria-label="'+esc(s[2])+'">'+s[0]+'</button>').join('');
+}
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+function go(i){
+  i=Math.max(0,Math.min(STEPS.length-1,i));L.schritt=i;save();
+  $$('.st').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));
+  if(i===1||i===2)$('.slot',$('.st[data-s="'+i+'"]')).appendChild($('#appCard'));
+  $('#titel').textContent=STEPS[i][1];
+  $('#prev').disabled=i===0;$('#next').textContent=i===STEPS.length-1?'Zum Start ⌂':'Weiter →';
+  pills();
+  if(i===6)CM.zeige();
+  const sc=$('.st.on.scroll');if(sc)sc.scrollTop=0;
+}
+$('#prev').onclick=()=>go(L.schritt-1);
+$('#next').onclick=()=>go(L.schritt===STEPS.length-1?0:L.schritt+1);
+$('#protBtn').onclick=protokoll;$('#cmBtn').onclick=()=>go(6);
+
+/* Menü */
+const bu=$('#burger'),me=$('#menu');
+function menuZu(){me.classList.remove('open');bu.classList.remove('open');bu.setAttribute('aria-expanded','false')}
+bu.onclick=e=>{e.stopPropagation();if(me.classList.contains('open')){menuZu();return}
+  let h='<h3>Power-to-Gas – Chemie Klasse 9</h3>';
+  STEPS.forEach((s,i)=>{if(i<6)h+='<button class="lnk'+(i===L.schritt?' cur':'')+'" data-g="'+i+'"><span class="n'+(L.done[i]?' done':'')+'">'+s[0]+'</span>'+esc(s[2])+'</button>'});
+  h+='<div class="sep"></div><button class="lnk'+(L.schritt===6?' cur':'')+'" data-g="6"><span class="n'+(L.done[6]?' done':'')+'">✱</span>Meine Concept Map</button>';
+  h+='<button class="lnk" data-a="prot"><span class="n">≡</span>Laborprotokoll</button><div class="sep"></div>';
+  h+='<div class="info">Lernstand'+(L.name?' von <b>'+esc(L.name)+'</b>':'')+' – nur auf diesem Gerät</div>';
+  h+='<button class="lnk" data-a="exp"><span class="n">↓</span>Lernstand speichern</button><button class="lnk" data-a="imp"><span class="n">↑</span>Lernstand laden</button><button class="lnk" data-a="neu"><span class="n">⟲</span>Neu beginnen</button>';
+  me.innerHTML=h;me.classList.add('open');bu.classList.add('open');bu.setAttribute('aria-expanded','true');
+};
+me.onclick=e=>{const b=e.target.closest('button');if(!b)return;menuZu();
+  if(b.dataset.g)go(+b.dataset.g);
+  const a=b.dataset.a;if(a==='prot')protokoll();if(a==='exp')exportieren();if(a==='imp')importieren();if(a==='neu')neustart();};
+document.addEventListener('click',e=>{if(!me.contains(e.target)&&e.target!==bu)menuZu()});
+
+function exportieren(){
+  const json=JSON.stringify(L);
+  const d=dialog('<h2>Lernstand speichern</h2><p>Speichere deinen Lernstand als Datei (z. B. in OneDrive) oder kopiere den Text in eine Notiz.</p><div class="row"><button class="btn or" id="xd">Als Datei speichern</button><button class="btn" id="xc">Text kopieren</button><span class="small" id="xm"></span></div><textarea readonly style="margin-top:10px;min-height:110px;font-size:12px">'+esc(json)+'</textarea>');
+  $('#xd',d.el).onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='lernstand-power-to-gas-'+(L.name||'ohne-name').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();$('#xm',d.el).textContent='Falls kein Download startet: »Text kopieren« nutzen.'}catch(e){$('#xm',d.el).textContent='Download nicht möglich – bitte »Text kopieren«.'}};
+  $('#xc',d.el).onclick=async()=>{try{await navigator.clipboard.writeText(json);$('#xm',d.el).textContent='Kopiert.'}catch(e){$('#xm',d.el).textContent='Kopieren nicht möglich.'}};
+}
+function importieren(){
+  const d=dialog('<h2>Lernstand laden</h2><p>Wähle deine gespeicherte Datei oder füge den kopierten Text ein.</p><input type="file" id="if" accept=".json,application/json"><textarea id="it" style="margin-top:10px" placeholder="Lernstand-Text hier einfügen"></textarea><div class="row" style="margin-top:8px"><button class="btn or" id="iok">Übernehmen</button></div><div class="fb" id="im"></div>');
+  const nimm=t=>{try{const x=JSON.parse(t);if(!x||x.app!=='inf-rg-ptg9')throw 0;L=Object.assign(leer(),x);save();d.zu();start()}catch(e){const f=$('#im',d.el);f.className='fb no';f.textContent='Das ist kein Lernstand dieser Lernkarte.'}};
+  $('#if',d.el).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>nimm(r.result);r.readAsText(f)};
+  $('#iok',d.el).onclick=()=>nimm($('#it',d.el).value);
+}
+function neustart(){
+  const d=dialog('<h2>Neu beginnen?</h2><p>Alle Eingaben, dein Protokoll und deine Concept Map werden auf diesem Gerät gelöscht. Sichere vorher deinen Lernstand.</p><div class="row"><button class="btn or" id="nj">Ja, alles löschen</button></div>');
+  $('#nj',d.el).onclick=()=>{L=leer();save();d.zu();start()};
+}
+
+/* ---------- Start: Verfahrenskette ---------- */
+const ICON={
+ wind:'<line x1="29" y1="20" x2="29" y2="46" stroke="#12355b" stroke-width="3"/><path d="M29 20 L29 2 M29 20 L45 29 M29 20 L13 29" stroke="#12355b" stroke-width="4" stroke-linecap="round"/><circle cx="29" cy="20" r="3" fill="#ffc928"/>',
+ elek:'<rect x="12" y="10" width="34" height="34" rx="4" fill="#a9d8ec" stroke="#12355b" stroke-width="2.5"/><line x1="22" y1="4" x2="22" y2="36" stroke="#5b6770" stroke-width="4"/><line x1="36" y1="4" x2="36" y2="36" stroke="#5b6770" stroke-width="4"/><circle cx="25" cy="22" r="2" fill="#fff"/><circle cx="33" cy="26" r="2" fill="#fff"/>',
+ h2:'<rect x="16" y="6" width="26" height="38" rx="12" fill="#fff" stroke="#12355b" stroke-width="2.5"/><text x="29" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#12355b">H₂</text>',
+ reak:'<rect x="6" y="14" width="46" height="22" rx="8" fill="#eaf5fc" stroke="#12355b" stroke-width="2.5"/><circle cx="17" cy="25" r="3" fill="#8a9a8f"/><circle cx="26" cy="25" r="3" fill="#8a9a8f"/><circle cx="35" cy="25" r="3" fill="#8a9a8f"/><circle cx="44" cy="25" r="3" fill="#8a9a8f"/><path d="M10 42 h38" stroke="#f58220" stroke-width="3"/>',
+ netz:'<path d="M4 30 H54" stroke="#12355b" stroke-width="7" stroke-linecap="round"/><ellipse cx="40" cy="16" rx="12" ry="8" fill="#ffc928" stroke="#12355b" stroke-width="2"/><text x="40" y="20" text-anchor="middle" font-size="9" font-weight="900" fill="#12355b">CH₄</text>',
+ kraft:'<rect x="8" y="20" width="30" height="24" fill="#fff" stroke="#12355b" stroke-width="2.5"/><rect x="40" y="8" width="8" height="36" fill="#fff" stroke="#12355b" stroke-width="2.5"/><path d="M24 24 l-6 9 h6 l-4 8" stroke="#f58220" stroke-width="2.5" fill="none"/>'};
+$('#chain').innerHTML=[['wind','Überschussstrom',1],['elek','Elektrolyse',1],['h2','Wasserstoff',2],['reak','Methanisierung',3],['netz','Speichern im Gasnetz',4],['kraft','Rückverstromung',4]]
+ .map((c,i)=>(i?'<span class="pf">→</span>':'')+'<button data-go="'+c[2]+'"><svg viewBox="0 0 58 48" aria-hidden="true">'+ICON[c[0]]+'</svg>'+c[1]+'</button>').join('');
+$('#chain').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.go)};
+$('#name').oninput=e=>{L.name=e.target.value.trim();save()};
+
+/* ---------- Station 1: Elektrolyse ---------- */
+let sc='';for(let v=0;v<=50;v+=10){const y=38+v/50*220;sc+='<line x1="100" x2="108" y1="'+y+'" y2="'+y+'" stroke="#6f8399"/><text x="112" y="'+(y+4)+'" class="ts" font-size="11">'+v+'</text><line x1="242" x2="250" y1="'+y+'" y2="'+y+'" stroke="#6f8399"/>'}
+$('#scale').innerHTML=sc+'<text x="112" y="282" class="ts" font-size="11">mL</text>';
+const S={run:false,VL:0,VR:0,acc:[0,0],bubs:[]};
+const cur=()=>{const U=+$('#u').value;return Math.max(0,(U-1.8)/($('#salt').checked?2:400))};
+function fb(el,cls,txt){el.className='fb'+(cls?' '+cls:'');el.textContent=txt}
+function draw1(){
+  $('#gL').setAttribute('height',S.VL/50*220);$('#gR').setAttribute('height',S.VR/50*220);
+  const top=Math.max(90,150-(S.VL+S.VR)/75*120);
+  $('#wM').setAttribute('y',top);$('#wM').setAttribute('height',310-top);$('#cbr').setAttribute('y',Math.min(200,top));
+  const a=de(S.VL)+' mL',b=de(S.VR)+' mL';
+  $('#vL').textContent=a;$('#vR').textContent=b;$('#vL2').textContent=a;$('#vR2').textContent=b;
+  $('#ratio').textContent=S.VR>0.5?de(S.VL/S.VR)+' : 1':'–';
+}
+function upd1(){
+  $('#uTxt').textContent=de(+$('#u').value)+' V';$('#srcTxt').textContent=$('#src').value;
+  $('#iTxt').textContent=de(S.run?cur():0,2)+' A';
+  const m=$('#msg1');
+  if(!S.run)fb(m,'','');
+  else if(+$('#u').value<1.8)fb(m,'hint','Die Spannung ist zu klein – es fließt kein Strom, es entsteht kein Gas.');
+  else if(!$('#salt').checked){fb(m,'hint','Reines Wasser leitet den Strom fast nicht. Es entstehen kaum Gasblasen.');log('Reines Wasser leitet kaum Strom; erst mit gelöstem Natriumsulfat entstehen deutlich Gasblasen.')}
+  else if(S.VL>=50)fb(m,'ok','Das Rohr ist voll. Weise die Gase jetzt in Station 2 nach.');
+  else fb(m,'ok','An beiden Elektroden steigen Gasblasen auf.');
+}
+['#u','#salt','#src'].forEach(id=>$(id).addEventListener('input',upd1));
+$('#go').onclick=()=>{S.run=!S.run;$('#go').textContent=S.run?'Strom ausschalten':'Strom einschalten';$('#go').classList.toggle('or',!S.run);$('#go').classList.toggle('deep',S.run);upd1()};
+$('#rst').onclick=()=>{S.VL=S.VR=0;S.bubs.forEach(b=>b.el.remove());S.bubs=[];draw1();upd1()};
+function bubble(side){
+  const el=document.createElementNS(NS,'circle');
+  el.setAttribute('r',1.5+Math.random()*2);el.setAttribute('fill','#fff');el.setAttribute('opacity','.9');
+  $('#bub').appendChild(el);S.bubs.push({el,side,x:(side?256:66)+Math.random()*28,y:290});
+}
+let last=0,voll=false;
+function loop(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(S.run){
+    const I=cur(),rate=I/(2*96485)*24000*8; // mL Wasserstoff je Laborsekunde (Zeitraffer x8)
+    if(S.VL<50)S.VL=Math.min(50,S.VL+rate*dt);
+    if(S.VR<25)S.VR=Math.min(25,S.VR+rate/2*dt);
+    S.acc[0]+=I*7*dt;S.acc[1]+=I*3.5*dt;
+    while(S.acc[0]>1){S.acc[0]--;bubble(0)}while(S.acc[1]>1){S.acc[1]--;bubble(1)}
+    if(S.VL>=20&&S.VR>=9){log('Am Minuspol entsteht etwa doppelt so viel Gas wie am Pluspol (Volumenverhältnis 2 : 1).');done(1)}
+    if((S.VL>=50)!==voll){voll=S.VL>=50;upd1()}
+  }
+  S.bubs=S.bubs.filter(b=>{b.y-=70*dt;b.x+=Math.sin(b.y/6)*.3;
+    if(b.y<38+(b.side?S.VR:S.VL)/50*220){b.el.remove();return false}
+    b.el.setAttribute('cx',b.x);b.el.setAttribute('cy',b.y);return true});
+  draw1();if(L.schritt===3)anim3(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Station 2: Nachweise ---------- */
+function zeigeBeweise(){
+  if(L.proven.L){$('#labL').textContent='Wasserstoff H₂';$('#resL').innerHTML='<span class="proof">Nachgewiesen: Wasserstoff (Knallgasprobe positiv).</span>'}
+  else{$('#labL').textContent='Gas A';$('#resL').textContent='Noch kein Test durchgeführt.'}
+  if(L.proven.R){$('#labR').textContent='Sauerstoff O₂';$('#resR').innerHTML='<span class="proof">Nachgewiesen: Sauerstoff (Glimmspanprobe positiv).</span>'}
+  else{$('#labR').textContent='Gas B';$('#resR').textContent='Noch kein Test durchgeführt.'}
+}
+function flash(id){const e=$(id);e.classList.remove('flash');void e.getBBox();e.classList.add('flash')}
+$$('[data-t]').forEach(btn=>btn.onclick=()=>{
+  const s=btn.dataset.s,t=btn.dataset.t,V=s==='L'?S.VL:S.VR,out=$('#res'+s),h2=s==='L';
+  if(V<8){out.textContent='Zu wenig Gas ('+de(V)+' mL). Sammle mindestens 8 mL – schalte den Strom ein.';return}
+  let txt;
+  if(t==='glimm'){
+    if(h2)txt='Der glimmende Holzspan erlischt im Gas.';
+    else{txt='<span class="proof">Der glimmende Holzspan flammt hell auf. Das Gas ist Sauerstoff.</span>';L.proven.R=true;$('#labR').textContent='Sauerstoff O₂';log('Glimmspanprobe positiv: Am Pluspol entsteht Sauerstoff.');flash('#flR')}
+  }else{
+    if(h2){txt='<span class="proof">Ein Ploppen bzw. Pfeifen ist zu hören. Das Gas ist Wasserstoff.</span>';L.proven.L=true;$('#labL').textContent='Wasserstoff H₂';log('Knallgasprobe positiv: Am Minuspol entsteht Wasserstoff.');flash('#flL')}
+    else txt='Kein Geräusch – das Gas brennt nicht.';
+  }
+  if(h2)S.VL=0;else S.VR=0;
+  out.innerHTML=txt+'<br><small>Das Gas wurde beim Test verbraucht.</small>';
+  if(L.proven.L&&L.proven.R)done(2);save();
+});
+
+/* ---------- Station 3: Methanisierung ---------- */
+let beads='';for(let i=0;i<34;i++)beads+='<circle cx="'+(152+(i%17)*12.8)+'" cy="'+(i<17?100:120)+'" r="5" fill="#8a9a8f"/>';
+function model(r,T,cat){
+  const kin=1/(1+Math.exp(-(T-200)/15)),eq=1/(1+Math.exp((T-520)/30)),X=(cat?.995:.03)*kin*eq;
+  const xi=X*Math.min(1,r/4),ch4=xi,h2=r-4*xi,co2=1-xi,tot=ch4+h2+co2;
+  return{xi,ch4:ch4/tot*100,h2:h2/tot*100,co2:co2/tot*100};
+}
+let M={ch4:0,xi:0};
+function upd3(){
+  const r=+$('#r').value,T=+$('#t').value,cat=$('#ni').checked;
+  $('#rTxt').textContent=String(r).replace('.',',')+' : 1';$('#tTxt').textContent=T+' °C';$('#tSvg').textContent=T+' °C';
+  $('#cat').innerHTML=cat?beads:'';
+  const k=Math.min(1,Math.max(0,(T-20)/600)),c='rgb('+Math.round(150+105*k)+','+Math.round(160-70*k)+','+Math.round(170-150*k)+')';
+  let p='';for(let i=0;i<9;i++)p+='<rect x="'+(150+i*25)+'" y="144" width="12" height="10" rx="2" fill="'+c+'"/>';$('#coil').innerHTML=p;
+  M=model(r,T,cat);
+  $('#comp').innerHTML=[['Methan CH₄',M.ch4,'var(--orange)'],['Wasserstoff H₂',M.h2,'var(--blue)'],['Kohlenstoffdioxid',M.co2,'#9fb0c2']]
+    .map(x=>'<div class="br"><span>'+x[0]+'</span><i style="width:'+x[1].toFixed(1)+'%;background:'+x[2]+'"></i><em>'+Math.round(x[1])+' %</em></div>').join('');
+  const ok=M.ch4>=90;
+  fb($('#st3'),ok?'ok':'hint',ok?'Einspeisung ins Erdgasnetz möglich!':'Noch nicht einspeisbar – zu wenig Methan.');
+  const h=[];
+  if(!cat)h.push('Ohne Katalysator reagieren die Gase so langsam, dass praktisch nichts passiert.');
+  if(T<260)h.push('Bei dieser Temperatur läuft die Reaktion zu langsam ab.');
+  if(T>420)h.push('Zu heiß: Die Reaktion läuft verstärkt rückwärts – Methan und Wasser reagieren wieder zu den Ausgangsstoffen.');
+  if(cat&&M.xi>.2&&r<4)h.push('Zu wenig Wasserstoff: Kohlenstoffdioxid bleibt übrig.');
+  if(cat&&M.xi>.2&&r>4)h.push('Zu viel Wasserstoff: Er bleibt im Produktgas übrig.');
+  $('#hint3').textContent=h.join(' ');
+  if(ok){log('Methanisierung gelingt mit Nickel-Katalysator bei etwa '+T+' °C und dem Verhältnis H₂ : CO₂ = 4 : 1. Im Kühler scheidet sich Wasser ab.');done(3)}
+  if(!cat&&T>250)log('Ohne Katalysator entsteht auch bei hoher Temperatur kaum Methan.');
+}
+['#r','#t','#ni'].forEach(id=>$(id).addEventListener('input',upd3));
+const dots=[],drops=[];
+for(let i=0;i<12;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',3.5);$('#dots').appendChild(c);dots.push({el:c,p:i/12})}
+for(let i=0;i<3;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',3);c.setAttribute('fill','#5aa9cf');$('#drops').appendChild(c);drops.push({el:c,p:i/3})}
+const PTS=[[20,60],[110,60],[140,110],[370,110],[420,110],[460,110],[525,110]],SEG=[];let LEN=0;
+for(let i=1;i<PTS.length;i++){const d=Math.hypot(PTS[i][0]-PTS[i-1][0],PTS[i][1]-PTS[i-1][1]);SEG.push(d);LEN+=d}
+function pt(p){let s=p*LEN;for(let i=0;i<SEG.length;i++){if(s<=SEG[i]){const f=s/SEG[i];return[PTS[i][0]+(PTS[i+1][0]-PTS[i][0])*f,PTS[i][1]+(PTS[i+1][1]-PTS[i][1])*f]}s-=SEG[i]}return PTS[PTS.length-1]}
+function anim3(dt){
+  dots.forEach(d=>{d.p=(d.p+dt*.12)%1;const q=pt(d.p);d.el.setAttribute('cx',q[0]);d.el.setAttribute('cy',q[1]);d.el.setAttribute('fill',d.p>.42&&M.ch4>30?'#f58220':'#12355b')});
+  drops.forEach(d=>{d.p=(d.p+dt*.6)%1;d.el.setAttribute('cx',440);d.el.setAttribute('cy',112+d.p*38);d.el.setAttribute('opacity',M.xi>.1?1-d.p:0)});
+}
+$$('[data-m]').forEach(b=>b.onclick=()=>{
+  const out=$('#resM');
+  if(M.ch4<40){out.textContent='Das Produktgas enthält kaum Methan. Verbessere zuerst die Reaktionsbedingungen.';return}
+  if(b.dataset.m==='brenn'){out.innerHTML='<span class="proof">Das Gas brennt mit ruhiger, blauer Flamme.</span> Ein kaltes Becherglas über der Flamme beschlägt: Es entsteht Wasser.';log('Brennprobe: Das Produktgas brennt mit blauer Flamme; dabei entsteht Wasser.')}
+  else{out.innerHTML='<span class="proof">Das Kalkwasser wird trüb.</span> Bei der Verbrennung entsteht Kohlenstoffdioxid – das Gas enthält also Kohlenstoff.';log('Kalkwasserprobe: Die Verbrennungsgase trüben Kalkwasser – es entsteht Kohlenstoffdioxid.')}
+});
+
+/* ---------- Station 4: Energiebilanz ---------- */
+const PF={H:[['Überschussstrom',1],['nach der Elektrolyse',.70],['nach Verdichten & Speichern',.95],['nach der Brennstoffzelle',.50]],
+  M:[['Überschussstrom',1],['nach der Elektrolyse',.70],['nach der Methanisierung',.80],['nach Einspeisen & Speichern',.98],['nach dem Gaskraftwerk',.55]]};
+function upd4(k,mark){
+  let e=100;
+  $('#esteps').innerHTML=PF[k].map(s=>{e*=s[1];return'<div class="es"><span>'+s[0]+'</span><i style="width:'+e+'%"></i><em>'+Math.round(e)+' kWh</em></div>'}).join('');
+  $('#endE').textContent=Math.round(e)+' kWh';
+  $('#pH').classList.toggle('on',k==='H');$('#pM').classList.toggle('on',k==='M');
+  if(!mark)return;
+  L.pfade[k]=true;
+  log(k==='H'?'Energiebilanz Wasserstoff-Weg: Von 100 kWh kommen nur etwa 33 kWh als Strom zurück.':'Energiebilanz Methan-Weg: Von 100 kWh kommen nur etwa 30 kWh als Strom zurück.');
+  if(L.pfade.H&&L.pfade.M)done(4);save();
+}
+$('#pH').onclick=()=>upd4('H',1);$('#pM').onclick=()=>upd4('M',1);
+$('#bew').oninput=e=>{L.bew=e.target.value;save()};
+
+/* ---------- Station 5: Gleichungen & Quiz ---------- */
+['a1','a2','a3','b1','b2'].forEach(id=>$('#'+id).addEventListener('input',e=>{L.eq[id]=e.target.value;save()}));
+$('#chk').onclick=()=>{
+  const v=id=>parseInt($('#'+id).value,10);
+  const ok1=v('a1')===2&&v('a2')===2&&v('a3')===1,ok2=v('b1')===4&&v('b2')===2,f=$('#eqfb');
+  f.className='fb '+(ok1&&ok2?'ok':'no');
+  f.innerHTML=(ok1?'✔ 2 H₂O → 2 H₂ + O₂':'✘ Elektrolyse: Zähle die Sauerstoff-Atome – links müssen es so viele sein wie im O₂-Molekül.')+'<br>'+(ok2?'✔ CO₂ + 4 H₂ → CH₄ + 2 H₂O':'✘ Methanisierung: Die zwei O-Atome aus CO₂ landen im Wasser. Wie viele H₂O-Moleküle braucht man?');
+  if(ok1)log('Reaktionsgleichung Elektrolyse: 2 H₂O → 2 H₂ + O₂');
+  if(ok2)log('Reaktionsgleichung Methanisierung: CO₂ + 4 H₂ → CH₄ + 2 H₂O');
+  L.eq.ok=ok1&&ok2;fertig5();save();
+};
+const Q=[
+ ['An welchem Pol entsteht bei der Elektrolyse von Wasser der Wasserstoff?',['am Minuspol','am Pluspol','an beiden Polen gleich viel'],'Am Minuspol entsteht Wasserstoff – doppelt so viel Volumen wie Sauerstoff am Pluspol.'],
+ ['Warum löst man etwas Natriumsulfat im Wasser?',['damit die Lösung den Strom leitet','damit mehr Gas entsteht, als Wasser vorhanden ist','weil es der Katalysator für die Methanbildung ist'],'Reines Wasser leitet kaum. Gelöste Ionen machen die Lösung leitfähig.'],
+ ['Welche Aufgabe hat der Nickel-Katalysator?',['Er beschleunigt die Reaktion und wird nicht verbraucht.','Er liefert den Kohlenstoff für das Methan.','Er kühlt den Reaktor.'],'Ein Katalysator setzt die Aktivierungsenergie herab und liegt nach der Reaktion unverändert vor.'],
+ ['Was ist der größte Vorteil von Power-to-Gas?',['Große Energiemengen lassen sich lange speichern, auch im Erdgasnetz.','Es hat einen höheren Wirkungsgrad als ein Akku.','Es kommt ganz ohne Kohlenstoffdioxid aus.'],'Der Wirkungsgrad ist eher gering – dafür eignet sich das Verfahren als Langzeitspeicher.']];
+const ORD=Q.map(q=>q[1].map((_,i)=>i).sort(()=>Math.random()-.5));
+function quiz(){
+  $('#quiz').innerHTML=Q.map((q,i)=>{const a=L.quiz[i];
+    return'<div class="qz"><div style="font-weight:800;margin-bottom:6px">'+q[0]+'</div><div class="chips">'+ORD[i].map(j=>'<button class="chip'+(a===j?(j===0?' ok':' no'):'')+'" data-q="'+i+'" data-a="'+j+'">'+q[1][j]+'</button>').join('')+'</div>'+
+    (a==null?'':'<div class="fb '+(a===0?'ok':'no')+'">'+(a===0?'Richtig! '+q[2]:'Noch nicht – versuche es noch einmal.')+'</div>')+'</div>'}).join('');
+}
+$('#quiz').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;L.quiz[b.dataset.q]=+b.dataset.a;quiz();fertig5();save()};
+function fertig5(){if(L.eq.ok&&Q.every((_,i)=>L.quiz[i]===0))done(5)}
+
+/* ---------- Concept Map (nach inf-rg/9-10) ---------- */
+const BEGR=[['Start',['Überschussstrom','Windrad','Solaranlage','Energiespeicher']],['Station 1',['Elektrolyse','Wasser','Minuspol','Pluspol','Natriumsulfat']],['Station 2',['Wasserstoff','Sauerstoff','Knallgasprobe','Glimmspanprobe']],['Station 3',['Methanisierung','Kohlenstoffdioxid','Methan','Katalysator','Erdgasnetz','Kalkwasserprobe']],['Station 4',['Rückverstromung','Brennstoffzelle','Gaskraftwerk','Wirkungsgrad']]];
+const WOERTER=['ist ein','besteht aus','entsteht bei','wird nachgewiesen mit','reagiert mit','zu','liefert','beschleunigt','wird gespeichert im','wird umgewandelt in','braucht','führt zu','ist ein Beispiel für'];
+const CM=(()=>{
+  const W=774,H=648,ZENTRUM='Power-to-Gas';
+  let D,modus=null,wahl=null,erster=null,tipp={id:null,z:0},F=1,OX=0,OY=0,area,canvas,ebene,svg,list,hintEl,stat,gebaut=false;
+  const nid=()=>'k'+Date.now().toString(36)+Math.floor(Math.random()*1000);
+  const knoten=id=>D.knoten.find(k=>k.id===id);
+  const breite=t=>Math.min(Math.max(...String(t).split('\n').map(z=>z.length))*8.5+30,250);
+  const hoehe=t=>String(t).split('\n').length*19+24;
+  const speichern=()=>{save();if(D.knoten.length>=7&&D.kanten.length>=4)done(6)};
+  function hinweis(t,warn){hintEl.textContent=t;hintEl.style.color=warn?'var(--red)':''}
+  function grundHinweis(){hinweis(modus==='verb'?(erster?'Tippe jetzt den zweiten Begriff an.':'Verbinden: Tippe den ersten Begriff an.'):'Lege Begriffe aus der Liste ab, ordne sie und verbinde sie mit Pfeilen.')}
+  function bauen(){
+    D=L.cm;if(!D.knoten.some(k=>k.art==='zentrum'))D.knoten.push({id:nid(),text:ZENTRUM,x:W/2,y:H/2,art:'zentrum'});
+    const host=$('#cmHost');host.innerHTML='';
+    const wrap=document.createElement('div');wrap.className='cm';
+    wrap.innerHTML='<div class="cm-area"><div class="cm-canvas"><div class="cm-ebene"><svg></svg></div></div><div class="cm-hint"></div><div class="cm-status"></div></div>'+
+      '<div class="cm-side"><div class="hd">Begriffe <span class="small">– antippen zum Einfügen</span></div><div class="list"></div>'+
+      '<div class="cm-tools"><button class="btn" data-t="verb">↔ Verbinden</button><button class="btn" data-t="edit">Bearbeiten</button><button class="btn" data-t="del">Löschen</button><button class="btn ghost" data-t="eigen">+ Eigener Begriff</button><button class="btn ghost" data-t="text">+ Freier Text</button><button class="btn ghost" data-t="frage">+ Offene Frage</button></div></div>';
+    host.appendChild(wrap);
+    area=$('.cm-area',wrap);canvas=$('.cm-canvas',area);ebene=$('.cm-ebene',area);svg=$('svg',area);list=$('.list',wrap);hintEl=$('.cm-hint',area);stat=$('.cm-status',area);
+    list.onclick=e=>{const x=e.target.closest('button');if(x)neu(x.dataset.t,'begriff')};
+    $('.cm-tools',wrap).onclick=e=>{const x=e.target.closest('button');if(!x)return;const t=x.dataset.t;
+      if(t==='verb'){modus=modus==='verb'?null:'verb';erster=null;x.classList.toggle('on',modus==='verb');grundHinweis();zeichnen()}
+      if(t==='del')loeschen();
+      if(t==='edit')bearbeiten();
+      if(t==='eigen')eingabe('Eigener Begriff','z. B. Biogasanlage, Akku, Elektrode …',v=>neu(v,'eigen'));
+      if(t==='frage')eingabe('Offene Frage','Was möchtest du noch herausfinden?',v=>neu(v,'frage'));
+      if(t==='text')eingabe('Freier Text','z. B. eine Erklärung oder ein Beispiel …',v=>neu(v,'text'),true);
+    };
+    area.addEventListener('click',e=>{if(e.target===area||e.target===canvas||e.target===ebene||e.target===svg){wahl=null;if(!modus)zeichnen()}});
+    addEventListener('resize',einpassen);addEventListener('kartegroesse',einpassen);
+    gebaut=true;grundHinweis();
+  }
+  function einpassen(){
+    if(!area)return;const aw=area.clientWidth,ah=area.clientHeight-30;if(!aw||ah<=0)return;
+    F=Math.max(.75,Math.min(aw/W,ah/H));
+    let hw=Math.max(W/2,aw/F/2),hh=Math.max(H/2,ah/F/2);
+    D.knoten.forEach(k=>{hw=Math.max(hw,Math.abs(k.x-W/2)+breite(k.text)/2+12);hh=Math.max(hh,Math.abs(k.y-H/2)+hoehe(k.text)/2+12)});
+    OX=hw-W/2;OY=hh-H/2;
+    canvas.style.width=2*hw+'px';canvas.style.height=2*hh+'px';ebene.style.left=OX+'px';ebene.style.top=OY+'px';
+    canvas.style.transform='scale('+F+')';canvas.style.left=Math.max(0,(aw-2*hw*F)/2)+'px';canvas.style.top=(26+Math.max(0,(ah-2*hh*F)/2))+'px';
+  }
+  function freiePos(t){
+    const bw=breite(t),bh=hoehe(t);
+    for(let ring=1;ring<9;ring++){const n=6+ring*4;for(let a=0;a<n;a++){const w=a/n*2*Math.PI+ring*.7,x=W/2+Math.cos(w)*ring*105*(1+OX/W),y=H/2+Math.sin(w)*ring*75;
+      if(x-bw/2<8-OX||x+bw/2>W+OX-8||y-bh/2<34-OY||y+bh/2>H+OY-40)continue;
+      if(D.knoten.every(k=>Math.abs(k.x-x)>(bw+breite(k.text))/2+14||Math.abs(k.y-y)>(bh+hoehe(k.text))/2+36))return{x,y}}}
+    return{x:W/2+(Math.random()-.5)*400,y:H/2+(Math.random()-.5)*400};
+  }
+  function neu(text,art){const p=freiePos(text);D.knoten.push({id:nid(),text,x:p.x,y:p.y,art});speichern();zeichnen();seite()}
+  function seite(){
+    list.innerHTML=BEGR.map(g=>'<div class="small" style="margin:6px 0 2px">'+g[0]+'</div>'+g[1].map(t=>{const n=D.knoten.filter(k=>k.art==='begriff'&&k.text===t).length;
+      return'<button class="item" data-t="'+esc(t)+'">'+esc(t)+(n?' <span class="haken">'+'✔'.repeat(n)+'</span>':'')+'</button>'}).join('')).join('');
+  }
+  function loeschen(){
+    const k=knoten(wahl);if(!k){hinweis('Tippe zuerst eine Karte an, die du löschen willst.',1);return}
+    if(k.art==='zentrum'){hinweis('Der Begriff in der Mitte bleibt.',1);return}
+    D.knoten=D.knoten.filter(x=>x.id!==wahl);D.kanten=D.kanten.filter(x=>x.a!==wahl&&x.b!==wahl);wahl=null;speichern();zeichnen();seite();
+  }
+  function eingabe(titel,ph,fertig,mehr,start,knopf){
+    const feld=mehr?'<textarea id="cmin" rows="5" maxlength="300" placeholder="'+esc(ph)+'"></textarea>':'<input type="text" id="cmin" autocomplete="off" maxlength="60" placeholder="'+esc(ph)+'" style="flex:1">';
+    const d=dialog('<h2>'+esc(titel)+'</h2><div class="row"'+(mehr?' style="flex-direction:column;align-items:stretch"':'')+'>'+feld+'<button class="btn or" id="cmok">'+(knopf||'Hinzufügen')+'</button></div>');
+    const i=$('#cmin',d.el);if(start)i.value=start;i.focus();
+    const ok=()=>{const v=i.value.trim();if(v){d.zu();fertig(v)}};
+    $('#cmok',d.el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter'&&(!mehr||e.ctrlKey||e.metaKey)){e.preventDefault();ok()}};
+  }
+  function bearbeiten(id){
+    const k=knoten(id||wahl);
+    if(!k||!['text','eigen','frage'].includes(k.art)){hinweis('Bearbeiten geht bei eigenen Begriffen, freien Texten und Fragen: Tippe zuerst eine solche Karte an.',1);return}
+    eingabe({text:'Freien Text bearbeiten',eigen:'Eigenen Begriff bearbeiten',frage:'Frage bearbeiten'}[k.art],'',v=>{k.text=v;speichern();zeichnen()},k.art==='text',k.text,'Übernehmen');
+  }
+  function wortWahl(a,b,alt){
+    const ka=knoten(a),kb=knoten(b);
+    const d=dialog('<h2>Verbindung</h2><p class="lead"><b>'+esc(ka.text)+'</b> … <b>'+esc(kb.text)+'</b></p><p class="small">Wähle ein Verbindungswort oder schreibe ein eigenes. Man liest die Verbindung in Pfeilrichtung.</p>'+
+      '<div class="chips" id="ww">'+WOERTER.map(w=>'<button class="chip'+(alt&&alt.wort===w?' on':'')+'">'+esc(w)+'</button>').join('')+'</div>'+
+      '<div class="row" style="margin-top:10px"><input type="text" id="wwe" autocomplete="off" maxlength="40" placeholder="eigenes Verbindungswort" style="flex:1"><button class="btn or" id="wwok">Übernehmen</button></div>'+
+      (alt?'<div class="row" style="margin-top:12px"><button class="btn ghost" id="wwdreh">Richtung umdrehen</button><button class="btn ghost" id="wwdel" style="color:var(--red)">Verbindung löschen</button></div>':''));
+    const setze=w=>{if(alt)alt.wort=w;else D.kanten.push({id:nid(),a,b,wort:w});d.zu();speichern();zeichnen()};
+    $('#ww',d.el).onclick=e=>{const x=e.target.closest('button');if(x)setze(x.textContent)};
+    const e2=$('#wwe',d.el);if(alt&&!WOERTER.includes(alt.wort))e2.value=alt.wort;
+    $('#wwok',d.el).onclick=()=>{const v=e2.value.trim();if(v)setze(v)};
+    if(alt){$('#wwdel',d.el).onclick=()=>{D.kanten=D.kanten.filter(k=>k!==alt);d.zu();speichern();zeichnen()};
+      $('#wwdreh',d.el).onclick=()=>{[alt.a,alt.b]=[alt.b,alt.a];d.zu();speichern();zeichnen()}}
+  }
+  function zeichnen(){
+    $$('.cm-node',ebene).forEach(x=>x.remove());
+    D.knoten.forEach(k=>{
+      const el=document.createElement('div');
+      el.className='cm-node'+(k.art!=='begriff'?' '+k.art:'')+(wahl===k.id||erster===k.id?' sel':'');
+      el.dataset.id=k.id;el.textContent=(k.art==='frage'?'? ':'')+k.text;
+      el.style.left=k.x+'px';el.style.top=k.y+'px';ebene.appendChild(el);ziehbar(el,k);
+    });
+    kanten();einpassen();
+    stat.innerHTML='Karten: <b>'+D.knoten.length+'</b> · Verbindungen: <b>'+D.kanten.length+'</b>'+(L.done[6]?' ✔':'');
+  }
+  function rand(k,zx,zy){
+    const el=$('[data-id="'+k.id+'"]',ebene),w=el?el.offsetWidth/2+4:50,hh=el?el.offsetHeight/2+4:16,dx=zx-k.x,dy=zy-k.y;
+    if(!dx&&!dy)return{x:k.x,y:k.y};const s=Math.min(w/Math.abs(dx||1e-9),hh/Math.abs(dy||1e-9));return{x:k.x+dx*s,y:k.y+dy*s};
+  }
+  function kanten(){
+    let g='<defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#12355b"/></marker></defs>';
+    D.kanten.forEach(e=>{const a=knoten(e.a),b=knoten(e.b);if(!a||!b)return;
+      const p=rand(a,b.x,b.y),q=rand(b,a.x,a.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,tw=e.wort.length*7+14;
+      g+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#12355b" stroke-width="2.2" marker-end="url(#pf)"/>'+
+        '<g data-e="'+e.id+'" style="cursor:pointer"><rect x="'+(mx-tw/2)+'" y="'+(my-11)+'" width="'+tw+'" height="22" rx="11" fill="#fff" stroke="#7fc4ea" stroke-width="2"/><text x="'+mx+'" y="'+(my+5)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="12.5" fill="#12355b">'+esc(e.wort)+'</text></g>'});
+    svg.innerHTML=g;
+    $$('[data-e]',svg).forEach(x=>x.addEventListener('click',ev=>{ev.stopPropagation();const e=D.kanten.find(k=>k.id===x.dataset.e);if(e)wortWahl(e.a,e.b,e)}));
+  }
+  function ziehbar(el,k){
+    let st=null,moved=false;
+    el.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,kx:k.x,ky:k.y,s:SKALA*F};moved=false;el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointermove',e=>{if(!st)return;const dx=(e.clientX-st.x)/st.s,dy=(e.clientY-st.y)/st.s;
+      if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!moved)return;
+      const rx=breite(k.text)/2+12,ry=hoehe(k.text)/2+12;
+      k.x=Math.max(rx-OX,Math.min(W+OX-rx,st.kx+dx));k.y=Math.max(ry-OY,Math.min(H+OY-ry,st.ky+dy));
+      el.style.left=k.x+'px';el.style.top=k.y+'px';kanten()});
+    el.addEventListener('pointerup',()=>{if(!st)return;st=null;
+      if(moved){speichern();einpassen();return}
+      if(modus==='verb'){
+        if(!erster){erster=k.id;grundHinweis();zeichnen()}
+        else if(erster!==k.id){const a=erster;erster=null;modus=null;$('[data-t=verb]').classList.remove('on');grundHinweis();
+          wortWahl(a,k.id,D.kanten.find(x=>(x.a===a&&x.b===k.id)||(x.b===a&&x.a===k.id)));zeichnen()}
+      }else{
+        const jetzt=Date.now();
+        if(tipp.id===k.id&&jetzt-tipp.z<450&&['text','eigen','frage'].includes(k.art)){tipp={id:null,z:0};wahl=k.id;zeichnen();bearbeiten(k.id);return}
+        tipp={id:k.id,z:jetzt};wahl=wahl===k.id?null:k.id;grundHinweis();zeichnen();
+      }});
+  }
+  return{zeige(){if(!gebaut||D!==L.cm)bauen();seite();zeichnen();setTimeout(einpassen,0)},reset(){gebaut=false}};
+})();
+
+/* ---------- Start ---------- */
+function start(){
+  $('#name').value=L.name||'';$('#bew').value=L.bew||'';
+  ['a1','a2','a3','b1','b2'].forEach(id=>$('#'+id).value=L.eq[id]||'');
+  fb($('#eqfb'),'','');zeigeBeweise();quiz();CM.reset();
+  upd4(L.pfade.M&&!L.pfade.H?'M':'H');
+  go(L.schritt||0);
+}
+upd1();upd3();start();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
