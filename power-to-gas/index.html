@@ -198,12 +198,14 @@ html.klein .dlg{width:94vw;padding:14px}
       </div>
       <div class="row"><button class="btn ghost" id="rst">Rohre leeren</button></div>
       <div class="fb" id="msg1"></div>
+      <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="1" placeholder="Was beobachtest du an den Elektroden? Was passiert ohne Natriumsulfat? In welchem Volumenverhältnis entstehen die Gase?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="1">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="1"></span></div></div>
     </div>
   </div>
 </div>
 
 <!-- Station 2 -->
-<style>.res{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:48px;font-weight:700}</style>
+<style>.notiz{border-color:#f3d77a;background:#fffdf6}.notiz textarea{min-height:96px}
+.res{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:48px;font-weight:700}</style>
 <div class="st scroll" data-s="2">
   <div class="cols">
     <div class="slot"></div>
@@ -220,6 +222,7 @@ html.klein .dlg{width:94vw;padding:14px}
         <div class="row"><button class="btn" data-t="glimm" data-s="R">Glimmspanprobe</button><button class="btn" data-t="knall" data-s="R">Knallgasprobe</button></div>
         <div class="res" id="resR">Noch kein Test durchgeführt.</div>
       </div>
+      <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="2" placeholder="Welche Probe hast du bei Gas A und Gas B durchgeführt? Was hast du beobachtet? Welches Gas ist es jeweils?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="2">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="2"></span></div></div>
     </div>
   </div>
 </div>
@@ -268,6 +271,7 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="small" id="hint3"></div>
       <div class="row"><button class="btn" data-m="brenn">Brennprobe</button><button class="btn" data-m="kalk">Verbrennungsgase in Kalkwasser</button></div>
       <div class="res" id="resM">Prüfe das Produktgas, sobald Methan entsteht.</div>
+      <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="3" placeholder="Unter welchen Bedingungen entsteht viel Methan? Was passiert ohne Katalysator? Was zeigen Brennprobe und Kalkwasserprobe?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="3">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="3"></span></div></div>
     </div>
   </div>
 </div>
@@ -293,7 +297,7 @@ html.klein .es{grid-template-columns:minmax(0,1fr) 4.5em}html.klein .es i{grid-c
       <div class="big" id="endE">33 kWh</div>
       <p class="lead" style="margin:4px 0 12px">kommen von 100 kWh wieder als Strom zurück.</p>
       <div class="box">Ein Akku schafft rund 90 % – speichert aber nur für Stunden bis Tage. Power-to-Gas verliert viel Energie, kann dafür sehr große Mengen über Monate speichern, etwa vom windreichen Herbst bis in den Winter. Methan passt außerdem in das vorhandene Erdgasnetz mit seinen großen Speichern.</div>
-      <div class="task"><div class="q">Vorteil und Nachteil – in deinen Worten</div><textarea id="bew" placeholder="Vorteil: …&#10;Nachteil: …"></textarea></div>
+      <div class="task notiz"><div class="q">✎ Meine Auswertung</div><textarea class="nz" data-n="4" placeholder="Wie viel Energie kommt bei beiden Wegen zurück?&#10;Vorteil von Power-to-Gas: …&#10;Nachteil: …"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="4">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="4"></span></div></div>
     </div>
   </div>
 </div>
@@ -376,9 +380,11 @@ const de=(n,d=1)=>n.toFixed(d).replace('.',',');
 
 /* ---------- Lernstand ---------- */
 const KEY='inf-rg-ptg9:lernstand';
-function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:[],pfade:{},bew:'',eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
+function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:{},notiz:{},ziel:{},pfade:{},eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
 let L;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){L=null}
 if(!L||L.app!=='inf-rg-ptg9')L=leer();
+function migr(){if(Array.isArray(L.prot)||!L.prot)L.prot={};L.notiz=L.notiz||{};L.ziel=L.ziel||{};if(L.bew&&!L.notiz[4])L.notiz[4]=L.bew;delete L.bew}
+migr();
 let tmr;function save(){clearTimeout(tmr);tmr=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}},150)}
 addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
 
@@ -406,14 +412,20 @@ function dialog(html){
 }
 
 /* ---------- Protokoll ---------- */
-function log(t){if(L.prot.includes(t))return;L.prot.push(t);save()}
-function protText(){return 'Laborprotokoll Power-to-Gas'+(L.name?' – '+L.name:'')+'\n'+L.prot.map((p,i)=>(i+1)+'. '+p).join('\n')}
+const PROT=[[1,'Elektrolyse von Wasser'],[2,'Nachweis der Gase'],[3,'Methanisierung'],[4,'Energiebilanz – Auswertung']];
+function heute(){const d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()}
+function protText(){return 'Laborprotokoll Power-to-Gas'+(L.name?' – '+L.name:'')+' ('+heute()+')\n\n'+PROT.map(([n,t])=>'Station '+n+': '+t+'\n'+(L.prot[n]||'(noch kein Eintrag)')).join('\n\n')}
 function protokoll(){
-  const d=dialog('<h2>Mein Laborprotokoll</h2><p class="small">Deine Beobachtungen werden beim Experimentieren automatisch notiert.</p>'+
-    (L.prot.length?'<ol>'+L.prot.map(p=>'<li style="margin-bottom:6px">'+esc(p)+'</li>').join('')+'</ol>':'<p>Noch keine Einträge – starte mit Station 1.</p>')+
+  const d=dialog('<h2>Mein Laborprotokoll</h2><p class="small">Hier steht, was du an den Stationen in »Meine Beobachtung« geschrieben und ins Protokoll übernommen hast.</p>'+
+    (L.name?'':'<p class="small">Tipp: Trage auf der Startseite deinen Namen ein.</p>')+
+    PROT.map(([n,t])=>'<div class="box'+(L.prot[n]?'':' yellow')+'"><b style="color:var(--deep)">Station '+n+': '+t+'</b>'+
+      (L.prot[n]?'<div style="white-space:pre-wrap;margin-top:4px">'+esc(L.prot[n])+'</div>':'<div class="row" style="margin-top:6px"><span class="small">Noch kein Eintrag.</span><button class="btn ghost" data-pg="'+n+'">Zur Station '+n+'</button></div>')+'</div>').join('')+
     '<div class="row"><button class="btn or" id="pcopy">Protokoll kopieren</button><span class="small" id="pmsg"></span></div>');
   $('#pcopy',d.el).onclick=async()=>{try{await navigator.clipboard.writeText(protText());$('#pmsg',d.el).textContent='Kopiert – z. B. in OneNote einfügen.'}catch(e){$('#pmsg',d.el).textContent='Kopieren nicht möglich.'}};
+  d.el.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(b){d.zu();go(+b.dataset.pg)}});
 }
+function ziel(n){if(!L.ziel[n]){L.ziel[n]=true;save()}pruefe(n)}
+function pruefe(n){if(L.ziel[n]&&L.prot[n])done(n)}
 
 /* ---------- Stationen & Navigation ---------- */
 const STEPS=[['⌂','Power-to-Gas-Labor','Start'],['1','Station 1: Wasser zerlegen','Elektrolyse von Wasser'],['2','Station 2: Gase nachweisen','Nachweis der Gase'],['3','Station 3: Methanisierung','Aus Wasserstoff wird Methan'],['4','Station 4: Energiebilanz','Lohnt sich das?'],['5','Station 5: Ergebnisse sichern','Gleichungen & Quiz'],['✱','Meine Concept Map','Meine Concept Map']];
@@ -461,7 +473,7 @@ function exportieren(){
 }
 function importieren(){
   const d=dialog('<h2>Lernstand laden</h2><p>Wähle deine gespeicherte Datei oder füge den kopierten Text ein.</p><input type="file" id="if" accept=".json,application/json"><textarea id="it" style="margin-top:10px" placeholder="Lernstand-Text hier einfügen"></textarea><div class="row" style="margin-top:8px"><button class="btn or" id="iok">Übernehmen</button></div><div class="fb" id="im"></div>');
-  const nimm=t=>{try{const x=JSON.parse(t);if(!x||x.app!=='inf-rg-ptg9')throw 0;L=Object.assign(leer(),x);save();d.zu();start()}catch(e){const f=$('#im',d.el);f.className='fb no';f.textContent='Das ist kein Lernstand dieser Lernkarte.'}};
+  const nimm=t=>{try{const x=JSON.parse(t);if(!x||x.app!=='inf-rg-ptg9')throw 0;L=Object.assign(leer(),x);migr();save();d.zu();start()}catch(e){const f=$('#im',d.el);f.className='fb no';f.textContent='Das ist kein Lernstand dieser Lernkarte.'}};
   $('#if',d.el).onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>nimm(r.result);r.readAsText(f)};
   $('#iok',d.el).onclick=()=>nimm($('#it',d.el).value);
 }
@@ -503,7 +515,7 @@ function upd1(){
   const m=$('#msg1');
   if(!S.run)fb(m,'','');
   else if(+$('#u').value<1.8)fb(m,'hint','Die Spannung ist zu klein – es fließt kein Strom, es entsteht kein Gas.');
-  else if(!$('#salt').checked){fb(m,'hint','Reines Wasser leitet den Strom fast nicht. Es entstehen kaum Gasblasen.');log('Reines Wasser leitet kaum Strom; erst mit gelöstem Natriumsulfat entstehen deutlich Gasblasen.')}
+  else if(!$('#salt').checked){fb(m,'hint','Reines Wasser leitet den Strom fast nicht. Es entstehen kaum Gasblasen.');}
   else if(S.VL>=50)fb(m,'ok','Das Rohr ist voll. Weise die Gase jetzt in Station 2 nach.');
   else fb(m,'ok','An beiden Elektroden steigen Gasblasen auf.');
 }
@@ -524,7 +536,7 @@ function loop(ts){
     if(S.VR<25)S.VR=Math.min(25,S.VR+rate/2*dt);
     S.acc[0]+=I*7*dt;S.acc[1]+=I*3.5*dt;
     while(S.acc[0]>1){S.acc[0]--;bubble(0)}while(S.acc[1]>1){S.acc[1]--;bubble(1)}
-    if(S.VL>=20&&S.VR>=9){log('Am Minuspol entsteht etwa doppelt so viel Gas wie am Pluspol (Volumenverhältnis 2 : 1).');done(1)}
+    if(S.VL>=20&&S.VR>=9){ziel(1)}
     if((S.VL>=50)!==voll){voll=S.VL>=50;upd1()}
   }
   S.bubs=S.bubs.filter(b=>{b.y-=70*dt;b.x+=Math.sin(b.y/6)*.3;
@@ -548,14 +560,14 @@ $$('[data-t]').forEach(btn=>btn.onclick=()=>{
   let txt;
   if(t==='glimm'){
     if(h2)txt='Der glimmende Holzspan erlischt im Gas.';
-    else{txt='<span class="proof">Der glimmende Holzspan flammt hell auf. Das Gas ist Sauerstoff.</span>';L.proven.R=true;$('#labR').textContent='Sauerstoff O₂';log('Glimmspanprobe positiv: Am Pluspol entsteht Sauerstoff.');flash('#flR')}
+    else{txt='<span class="proof">Der glimmende Holzspan flammt hell auf. Das Gas ist Sauerstoff.</span>';L.proven.R=true;$('#labR').textContent='Sauerstoff O₂';flash('#flR')}
   }else{
-    if(h2){txt='<span class="proof">Ein Ploppen bzw. Pfeifen ist zu hören. Das Gas ist Wasserstoff.</span>';L.proven.L=true;$('#labL').textContent='Wasserstoff H₂';log('Knallgasprobe positiv: Am Minuspol entsteht Wasserstoff.');flash('#flL')}
+    if(h2){txt='<span class="proof">Ein Ploppen bzw. Pfeifen ist zu hören. Das Gas ist Wasserstoff.</span>';L.proven.L=true;$('#labL').textContent='Wasserstoff H₂';flash('#flL')}
     else txt='Kein Geräusch – das Gas brennt nicht.';
   }
   if(h2)S.VL=0;else S.VR=0;
   out.innerHTML=txt+'<br><small>Das Gas wurde beim Test verbraucht.</small>';
-  if(L.proven.L&&L.proven.R)done(2);save();
+  if(L.proven.L&&L.proven.R)ziel(2);save();
 });
 
 /* ---------- Station 3: Methanisierung ---------- */
@@ -584,8 +596,7 @@ function upd3(){
   if(cat&&M.xi>.2&&r<4)h.push('Zu wenig Wasserstoff: Kohlenstoffdioxid bleibt übrig.');
   if(cat&&M.xi>.2&&r>4)h.push('Zu viel Wasserstoff: Er bleibt im Produktgas übrig.');
   $('#hint3').textContent=h.join(' ');
-  if(ok){log('Methanisierung gelingt mit Nickel-Katalysator bei etwa '+T+' °C und dem Verhältnis H₂ : CO₂ = 4 : 1. Im Kühler scheidet sich Wasser ab.');done(3)}
-  if(!cat&&T>250)log('Ohne Katalysator entsteht auch bei hoher Temperatur kaum Methan.');
+  if(ok){ziel(3)}
 }
 ['#r','#t','#ni'].forEach(id=>$(id).addEventListener('input',upd3));
 const dots=[],drops=[];
@@ -601,8 +612,8 @@ function anim3(dt){
 $$('[data-m]').forEach(b=>b.onclick=()=>{
   const out=$('#resM');
   if(M.ch4<40){out.textContent='Das Produktgas enthält kaum Methan. Verbessere zuerst die Reaktionsbedingungen.';return}
-  if(b.dataset.m==='brenn'){out.innerHTML='<span class="proof">Das Gas brennt mit ruhiger, blauer Flamme.</span> Ein kaltes Becherglas über der Flamme beschlägt: Es entsteht Wasser.';log('Brennprobe: Das Produktgas brennt mit blauer Flamme; dabei entsteht Wasser.')}
-  else{out.innerHTML='<span class="proof">Das Kalkwasser wird trüb.</span> Bei der Verbrennung entsteht Kohlenstoffdioxid – das Gas enthält also Kohlenstoff.';log('Kalkwasserprobe: Die Verbrennungsgase trüben Kalkwasser – es entsteht Kohlenstoffdioxid.')}
+  if(b.dataset.m==='brenn'){out.innerHTML='<span class="proof">Das Gas brennt mit ruhiger, blauer Flamme.</span> Ein kaltes Becherglas über der Flamme beschlägt: Es entsteht Wasser.';}
+  else{out.innerHTML='<span class="proof">Das Kalkwasser wird trüb.</span> Bei der Verbrennung entsteht Kohlenstoffdioxid – das Gas enthält also Kohlenstoff.';}
 });
 
 /* ---------- Station 4: Energiebilanz ---------- */
@@ -615,11 +626,17 @@ function upd4(k,mark){
   $('#pH').classList.toggle('on',k==='H');$('#pM').classList.toggle('on',k==='M');
   if(!mark)return;
   L.pfade[k]=true;
-  log(k==='H'?'Energiebilanz Wasserstoff-Weg: Von 100 kWh kommen nur etwa 33 kWh als Strom zurück.':'Energiebilanz Methan-Weg: Von 100 kWh kommen nur etwa 30 kWh als Strom zurück.');
-  if(L.pfade.H&&L.pfade.M)done(4);save();
+  
+  if(L.pfade.H&&L.pfade.M)ziel(4);save();
 }
 $('#pH').onclick=()=>upd4('H',1);$('#pM').onclick=()=>upd4('M',1);
-$('#bew').oninput=e=>{L.bew=e.target.value;save()};
+function nzStatus(n){const sp=$('.nzs[data-n="'+n+'"]'),t=(L.notiz[n]||'').trim(),p=L.prot[n]||'';
+  sp.textContent=p?(t===p?'✔ Steht im Protokoll.':'Geändert – erneut übernehmen.'):(t?'Noch nicht im Protokoll.':'');
+  sp.style.color=p&&t===p?'var(--green)':''}
+$$('textarea.nz').forEach(t=>t.addEventListener('input',()=>{L.notiz[t.dataset.n]=t.value;save();nzStatus(t.dataset.n)}));
+$$('[data-ueb]').forEach(b=>b.onclick=()=>{const n=b.dataset.ueb,t=(L.notiz[n]||'').trim(),sp=$('.nzs[data-n="'+n+'"]');
+  if(!t){sp.textContent='Schreibe zuerst deine Beobachtung auf.';sp.style.color='var(--red)';return}
+  L.prot[n]=t;save();nzStatus(n);pruefe(+n)});
 
 /* ---------- Station 5: Gleichungen & Quiz ---------- */
 ['a1','a2','a3','b1','b2'].forEach(id=>$('#'+id).addEventListener('input',e=>{L.eq[id]=e.target.value;save()}));
@@ -628,8 +645,6 @@ $('#chk').onclick=()=>{
   const ok1=v('a1')===2&&v('a2')===2&&v('a3')===1,ok2=v('b1')===4&&v('b2')===2,f=$('#eqfb');
   f.className='fb '+(ok1&&ok2?'ok':'no');
   f.innerHTML=(ok1?'✔ 2 H₂O → 2 H₂ + O₂':'✘ Elektrolyse: Zähle die Sauerstoff-Atome – links müssen es so viele sein wie im O₂-Molekül.')+'<br>'+(ok2?'✔ CO₂ + 4 H₂ → CH₄ + 2 H₂O':'✘ Methanisierung: Die zwei O-Atome aus CO₂ landen im Wasser. Wie viele H₂O-Moleküle braucht man?');
-  if(ok1)log('Reaktionsgleichung Elektrolyse: 2 H₂O → 2 H₂ + O₂');
-  if(ok2)log('Reaktionsgleichung Methanisierung: CO₂ + 4 H₂ → CH₄ + 2 H₂O');
   L.eq.ok=ok1&&ok2;fertig5();save();
 };
 const Q=[
@@ -781,7 +796,8 @@ const CM=(()=>{
 
 /* ---------- Start ---------- */
 function start(){
-  $('#name').value=L.name||'';$('#bew').value=L.bew||'';
+  $('#name').value=L.name||'';
+  $$('textarea.nz').forEach(t=>{t.value=L.notiz[t.dataset.n]||'';nzStatus(t.dataset.n)});
   ['a1','a2','a3','b1','b2'].forEach(id=>$('#'+id).value=L.eq[id]||'');
   fb($('#eqfb'),'','');zeigeBeweise();quiz();CM.reset();
   upd4(L.pfade.M&&!L.pfade.H?'M':'H');
