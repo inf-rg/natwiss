@@ -131,7 +131,6 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="box yellow"><b>Im echten Labor:</b> Schutzbrille tragen. Knallgasprobe nur mit kleinen Gasmengen im Reagenzglas, Öffnung von allen Personen weg halten.</div>
       <div class="task"><div class="q">Dein Name (für Protokoll und Lernstand)</div><input type="text" id="name" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Vorname Nachname"></div>
       <p class="small">Dein Lernstand bleibt auf diesem Gerät. Sichern kannst du ihn über ☰ → »Lernstand speichern«. Neue Begriffe aus jeder Station ordnest du in deiner Concept Map (✱).</p>
-      <div class="task cmbox" data-cm="0"></div>
     </div>
   </div>
 </div>
@@ -389,7 +388,7 @@ const KEY='inf-rg-ptg9:lernstand';
 function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:{},notiz:{},ziel:{},erinnert:{},cmFokus:null,cmZiel:null,pfade:{},eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
 let L;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){L=null}
 if(!L||L.app!=='inf-rg-ptg9')L=leer();
-function migr(){if(Array.isArray(L.prot)||!L.prot)L.prot={};L.notiz=L.notiz||{};L.ziel=L.ziel||{};L.erinnert=L.erinnert||{};if(L.bew&&!L.notiz[4])L.notiz[4]=L.bew;delete L.bew}
+function migr(){if(Array.isArray(L.prot)||!L.prot)L.prot={};L.notiz=L.notiz||{};L.ziel=L.ziel||{};L.erinnert=L.erinnert||{};if(!(L.cmFokus>0))L.cmFokus=null;if(L.bew&&!L.notiz[4])L.notiz[4]=L.bew;delete L.bew}
 migr();
 let tmr;function save(){clearTimeout(tmr);tmr=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}},150)}
 addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
@@ -441,7 +440,7 @@ function pills(){
 }
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 function go(i){
-  i=Math.max(0,Math.min(STEPS.length-1,i));L.schritt=i;if(i!==6)L.cmZiel=null;if(i<=4)L.cmFokus=i;save();
+  i=Math.max(0,Math.min(STEPS.length-1,i));L.schritt=i;if(i!==6)L.cmZiel=null;if(i>=1&&i<=4)L.cmFokus=i;save();
   $$('.st').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));
   if(i===1||i===2)$('.slot',$('.st[data-s="'+i+'"]')).appendChild($('#appCard'));
   $('#titel').textContent=STEPS[i][1];
@@ -454,7 +453,7 @@ $('#prev').onclick=()=>go(L.schritt-1);
 $('#next').onclick=()=>{
   const s=L.schritt;
   if(s===6){go(L.cmZiel!=null?L.cmZiel:0);return}
-  if(s<=4&&fehlend(s).length&&!L.erinnert[s]){
+  if(s>=1&&s<=4&&fehlend(s).length&&!L.erinnert[s]){
     L.erinnert[s]=true;save();
     const d=dialog('<h2>✱ Denk an deine Concept Map</h2><p class="lead">Bevor es weitergeht: Bringe die neuen Begriffe aus '+(s?'Station '+s:'der Einführung')+' in deine Concept Map und verbinde sie mit passenden Begriffen.</p><div class="chips" style="margin-bottom:14px">'+fehlend(s).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="row"><button class="btn deep" id="rj">✱ Jetzt in die Concept Map</button><button class="btn ghost" id="rs">Später</button></div>');
     $('#rj',d.el).onclick=()=>{d.zu();L.cmFokus=s;L.cmZiel=s+1;go(6)};
@@ -688,7 +687,7 @@ $('#quiz').onclick=e=>{const b=e.target.closest('button[data-q]');if(!b)return;L
 function fertig5(){if(L.eq.ok&&Q.every((_,i)=>L.quiz[i]===0))done(5)}
 
 /* ---------- Concept Map (nach inf-rg/9-10) ---------- */
-const BEGR=[['Start',['Überschussstrom','Windrad','Solaranlage','Energiespeicher']],['Station 1',['Elektrolyse','Wasser','Minuspol','Pluspol','Natriumsulfat']],['Station 2',['Wasserstoff','Sauerstoff','Knallgasprobe','Glimmspanprobe']],['Station 3',['Methanisierung','Kohlenstoffdioxid','Methan','Katalysator','Erdgasnetz','Kalkwasserprobe']],['Station 4',['Rückverstromung','Brennstoffzelle','Gaskraftwerk','Wirkungsgrad']]];
+const BEGR=[['Start',[]],['Station 1',['Überschussstrom','Windrad','Solaranlage','Elektrolyse','Wasser','Minuspol','Pluspol','Natriumsulfat']],['Station 2',['Wasserstoff','Sauerstoff','Knallgasprobe','Glimmspanprobe']],['Station 3',['Methanisierung','Kohlenstoffdioxid','Methan','Katalysator','Erdgasnetz','Kalkwasserprobe']],['Station 4',['Energiespeicher','Rückverstromung','Brennstoffzelle','Gaskraftwerk','Wirkungsgrad']]];
 const WOERTER=['ist ein','besteht aus','entsteht bei','wird nachgewiesen mit','reagiert mit','zu','liefert','beschleunigt','wird gespeichert im','wird umgewandelt in','braucht','führt zu','ist ein Beispiel für'];
 const CM=(()=>{
   const W=774,H=648,ZENTRUM='Power-to-Gas';
@@ -740,7 +739,7 @@ const CM=(()=>{
   }
   function neu(text,art){const p=freiePos(text);D.knoten.push({id:nid(),text,x:p.x,y:p.y,art});speichern();zeichnen();seite()}
   function seite(){
-    const f=L.cmFokus,gr=f!=null?[BEGR[f]].concat(BEGR.filter((_,i)=>i!==f)):BEGR;
+    const f=L.cmFokus,gr=(f!=null?[BEGR[f]].concat(BEGR.filter((_,i)=>i!==f)):BEGR).filter(g=>g[1].length);
     list.innerHTML=gr.map((g,gi)=>{const neuG=f!=null&&gi===0;
       return'<div class="small" style="margin:6px 0 2px">'+(neuG?'Neu aus '+(f?'Station '+f:'der Einführung'):g[0])+'</div>'+g[1].map(t=>{const n=D.knoten.filter(k=>k.art==='begriff'&&k.text===t).length;
       return'<button class="item'+(neuG?' neu':'')+'" data-t="'+esc(t)+'">'+esc(t)+(n?' <span class="haken">'+'✔'.repeat(n)+'</span>':'')+'</button>'}).join('')}).join('');
