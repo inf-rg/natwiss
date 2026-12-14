@@ -131,6 +131,7 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="box yellow"><b>Im echten Labor:</b> Schutzbrille tragen. Knallgasprobe nur mit kleinen Gasmengen im Reagenzglas, Öffnung von allen Personen weg halten.</div>
       <div class="task"><div class="q">Dein Name (für Protokoll und Lernstand)</div><input type="text" id="name" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Vorname Nachname"></div>
       <p class="small">Dein Lernstand bleibt auf diesem Gerät. Sichern kannst du ihn über ☰ → »Lernstand speichern«. Neue Begriffe aus jeder Station ordnest du in deiner Concept Map (✱).</p>
+      <div class="task cmbox" data-cm="0"></div>
     </div>
   </div>
 </div>
@@ -199,12 +200,13 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="row"><button class="btn ghost" id="rst">Rohre leeren</button></div>
       <div class="fb" id="msg1"></div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="1" placeholder="Was beobachtest du an den Elektroden? Was passiert ohne Natriumsulfat? In welchem Volumenverhältnis entstehen die Gase?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="1">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="1"></span></div></div>
+      <div class="task cmbox" data-cm="1"></div>
     </div>
   </div>
 </div>
 
 <!-- Station 2 -->
-<style>.notiz{border-color:#f3d77a;background:#fffdf6}.notiz textarea{min-height:96px}
+<style>.notiz{border-color:#f3d77a;background:#fffdf6}.cmbox{border-color:#b6dbf1;background:#eaf5fc}.cmbox .chip{cursor:default}.notiz textarea{min-height:96px}
 .res{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--soft);min-height:48px;font-weight:700}</style>
 <div class="st scroll" data-s="2">
   <div class="cols">
@@ -223,6 +225,7 @@ html.klein .dlg{width:94vw;padding:14px}
         <div class="res" id="resR">Noch kein Test durchgeführt.</div>
       </div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="2" placeholder="Welche Probe hast du bei Gas A und Gas B durchgeführt? Was hast du beobachtet? Welches Gas ist es jeweils?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="2">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="2"></span></div></div>
+      <div class="task cmbox" data-cm="2"></div>
     </div>
   </div>
 </div>
@@ -272,6 +275,7 @@ html.klein .dlg{width:94vw;padding:14px}
       <div class="row"><button class="btn" data-m="brenn">Brennprobe</button><button class="btn" data-m="kalk">Verbrennungsgase in Kalkwasser</button></div>
       <div class="res" id="resM">Prüfe das Produktgas, sobald Methan entsteht.</div>
       <div class="task notiz"><div class="q">✎ Meine Beobachtung</div><textarea class="nz" data-n="3" placeholder="Unter welchen Bedingungen entsteht viel Methan? Was passiert ohne Katalysator? Was zeigen Brennprobe und Kalkwasserprobe?"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="3">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="3"></span></div></div>
+      <div class="task cmbox" data-cm="3"></div>
     </div>
   </div>
 </div>
@@ -298,6 +302,7 @@ html.klein .es{grid-template-columns:minmax(0,1fr) 4.5em}html.klein .es i{grid-c
       <p class="lead" style="margin:4px 0 12px">kommen von 100 kWh wieder als Strom zurück.</p>
       <div class="box">Ein Akku schafft rund 90 % – speichert aber nur für Stunden bis Tage. Power-to-Gas verliert viel Energie, kann dafür sehr große Mengen über Monate speichern, etwa vom windreichen Herbst bis in den Winter. Methan passt außerdem in das vorhandene Erdgasnetz mit seinen großen Speichern.</div>
       <div class="task notiz"><div class="q">✎ Meine Auswertung</div><textarea class="nz" data-n="4" placeholder="Wie viel Energie kommt bei beiden Wegen zurück?&#10;Vorteil von Power-to-Gas: …&#10;Nachteil: …"></textarea><div class="row" style="margin-top:8px"><button class="btn or" data-ueb="4">Ins Laborprotokoll übernehmen</button><span class="small nzs" data-n="4"></span></div></div>
+      <div class="task cmbox" data-cm="4"></div>
     </div>
   </div>
 </div>
@@ -341,6 +346,7 @@ html.klein .es{grid-template-columns:minmax(0,1fr) 4.5em}html.klein .es i{grid-c
 .cm-node.frage{border-style:dashed;border-color:#8a99ab;color:#4b5c70;font-style:italic}
 .cm-node.text{white-space:pre-wrap;max-width:250px;text-align:left;font-weight:600;font-size:13.5px;line-height:1.35;background:#fffdf6;border:2px solid #c9b77a;border-radius:6px;color:#3a3220}
 .cm-node.zentrum{background:var(--deep);color:#fff;font-size:16px}
+.cm-node.neu{background:#fff3b0}.cm-side .item.neu{background:#fff3b0;border-color:#e5c34a}
 .cm-node.sel{box-shadow:0 0 0 4px var(--acc)}
 .cm-side{border-left:2px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:hidden}
 .cm-side .hd{padding:10px 12px 6px;font-weight:900;color:var(--deep)}
@@ -380,10 +386,10 @@ const de=(n,d=1)=>n.toFixed(d).replace('.',',');
 
 /* ---------- Lernstand ---------- */
 const KEY='inf-rg-ptg9:lernstand';
-function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:{},notiz:{},ziel:{},pfade:{},eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
+function leer(){return{app:'inf-rg-ptg9',name:'',schritt:0,done:{},proven:{L:false,R:false},prot:{},notiz:{},ziel:{},erinnert:{},cmFokus:null,cmZiel:null,pfade:{},eq:{},quiz:{},cm:{knoten:[],kanten:[]}}}
 let L;try{L=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){L=null}
 if(!L||L.app!=='inf-rg-ptg9')L=leer();
-function migr(){if(Array.isArray(L.prot)||!L.prot)L.prot={};L.notiz=L.notiz||{};L.ziel=L.ziel||{};if(L.bew&&!L.notiz[4])L.notiz[4]=L.bew;delete L.bew}
+function migr(){if(Array.isArray(L.prot)||!L.prot)L.prot={};L.notiz=L.notiz||{};L.ziel=L.ziel||{};L.erinnert=L.erinnert||{};if(L.bew&&!L.notiz[4])L.notiz[4]=L.bew;delete L.bew}
 migr();
 let tmr;function save(){clearTimeout(tmr);tmr=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}},150)}
 addEventListener('pagehide',()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}});
@@ -435,17 +441,37 @@ function pills(){
 }
 $('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 function go(i){
-  i=Math.max(0,Math.min(STEPS.length-1,i));L.schritt=i;save();
+  i=Math.max(0,Math.min(STEPS.length-1,i));L.schritt=i;if(i!==6)L.cmZiel=null;if(i<=4)L.cmFokus=i;save();
   $$('.st').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));
   if(i===1||i===2)$('.slot',$('.st[data-s="'+i+'"]')).appendChild($('#appCard'));
   $('#titel').textContent=STEPS[i][1];
-  $('#prev').disabled=i===0;$('#next').textContent=i===STEPS.length-1?'Zum Start ⌂':'Weiter →';
-  pills();
+  $('#prev').disabled=i===0;$('#next').textContent=i!==6?'Weiter →':L.cmZiel!=null?(L.cmZiel===0?'Zum Start →':'Zu Station '+L.cmZiel+' →'):'Zum Start ⌂';
+  pills();cmBoxen();
   if(i===6)CM.zeige();
   const sc=$('.st.on.scroll');if(sc)sc.scrollTop=0;
 }
 $('#prev').onclick=()=>go(L.schritt-1);
-$('#next').onclick=()=>go(L.schritt===STEPS.length-1?0:L.schritt+1);
+$('#next').onclick=()=>{
+  const s=L.schritt;
+  if(s===6){go(L.cmZiel!=null?L.cmZiel:0);return}
+  if(s<=4&&fehlend(s).length&&!L.erinnert[s]){
+    L.erinnert[s]=true;save();
+    const d=dialog('<h2>✱ Denk an deine Concept Map</h2><p class="lead">Bevor es weitergeht: Bringe die neuen Begriffe aus '+(s?'Station '+s:'der Einführung')+' in deine Concept Map und verbinde sie mit passenden Begriffen.</p><div class="chips" style="margin-bottom:14px">'+fehlend(s).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="row"><button class="btn deep" id="rj">✱ Jetzt in die Concept Map</button><button class="btn ghost" id="rs">Später</button></div>');
+    $('#rj',d.el).onclick=()=>{d.zu();L.cmFokus=s;L.cmZiel=s+1;go(6)};
+    $('#rs',d.el).onclick=()=>{d.zu();go(s+1)};
+    return;
+  }
+  go(s+1);
+};
+function cmHat(t){return L.cm.knoten.some(k=>k.art==='begriff'&&k.text===t)}
+function fehlend(n){return BEGR[n][1].filter(t=>!cmHat(t))}
+function cmBoxen(){
+  $$('[data-cm]').forEach(b=>{const n=+b.dataset.cm,f=fehlend(n);
+    b.innerHTML='<div class="q">✱ Concept Map ergänzen</div><p class="small" style="margin:0 0 8px">'+(f.length?'Bringe die neuen Begriffe '+(n?'dieser Station':'der Einführung')+' in deine Concept Map und verbinde sie mit passenden Begriffen.':'Alle neuen Begriffe sind in deiner Concept Map – prüfe, ob sie gut verbunden sind.')+'</p>'+
+      '<div class="chips">'+BEGR[n][1].map(t=>'<span class="chip'+(cmHat(t)?' ok':'')+'">'+esc(t)+(cmHat(t)?' ✔':'')+'</span>').join('')+'</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn deep" data-cmgo="'+n+'">✱ Zur Concept Map</button></div>'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmgo]');if(b){L.cmFokus=+b.dataset.cmgo;L.cmZiel=+b.dataset.cmgo;go(6)}});
 $('#protBtn').onclick=protokoll;$('#cmBtn').onclick=()=>go(6);
 
 /* Menü */
@@ -673,7 +699,7 @@ const CM=(()=>{
   const hoehe=t=>String(t).split('\n').length*19+24;
   const speichern=()=>{save();if(D.knoten.length>=7&&D.kanten.length>=4)done(6)};
   function hinweis(t,warn){hintEl.textContent=t;hintEl.style.color=warn?'var(--red)':''}
-  function grundHinweis(){hinweis(modus==='verb'?(erster?'Tippe jetzt den zweiten Begriff an.':'Verbinden: Tippe den ersten Begriff an.'):'Lege Begriffe aus der Liste ab, ordne sie und verbinde sie mit Pfeilen.')}
+  function grundHinweis(){hinweis(modus==='verb'?(erster?'Tippe jetzt den zweiten Begriff an.':'Verbinden: Tippe den ersten Begriff an.'):(L.cmFokus!=null?'Bringe die gelb markierten neuen Begriffe ein, ordne sie und verbinde sie mit Pfeilen.':'Lege Begriffe aus der Liste ab, ordne sie und verbinde sie mit Pfeilen.'))}
   function bauen(){
     D=L.cm;if(!D.knoten.some(k=>k.art==='zentrum'))D.knoten.push({id:nid(),text:ZENTRUM,x:W/2,y:H/2,art:'zentrum'});
     const host=$('#cmHost');host.innerHTML='';
@@ -714,8 +740,10 @@ const CM=(()=>{
   }
   function neu(text,art){const p=freiePos(text);D.knoten.push({id:nid(),text,x:p.x,y:p.y,art});speichern();zeichnen();seite()}
   function seite(){
-    list.innerHTML=BEGR.map(g=>'<div class="small" style="margin:6px 0 2px">'+g[0]+'</div>'+g[1].map(t=>{const n=D.knoten.filter(k=>k.art==='begriff'&&k.text===t).length;
-      return'<button class="item" data-t="'+esc(t)+'">'+esc(t)+(n?' <span class="haken">'+'✔'.repeat(n)+'</span>':'')+'</button>'}).join('')).join('');
+    const f=L.cmFokus,gr=f!=null?[BEGR[f]].concat(BEGR.filter((_,i)=>i!==f)):BEGR;
+    list.innerHTML=gr.map((g,gi)=>{const neuG=f!=null&&gi===0;
+      return'<div class="small" style="margin:6px 0 2px">'+(neuG?'Neu aus '+(f?'Station '+f:'der Einführung'):g[0])+'</div>'+g[1].map(t=>{const n=D.knoten.filter(k=>k.art==='begriff'&&k.text===t).length;
+      return'<button class="item'+(neuG?' neu':'')+'" data-t="'+esc(t)+'">'+esc(t)+(n?' <span class="haken">'+'✔'.repeat(n)+'</span>':'')+'</button>'}).join('')}).join('');
   }
   function loeschen(){
     const k=knoten(wahl);if(!k){hinweis('Tippe zuerst eine Karte an, die du löschen willst.',1);return}
@@ -751,12 +779,12 @@ const CM=(()=>{
     $$('.cm-node',ebene).forEach(x=>x.remove());
     D.knoten.forEach(k=>{
       const el=document.createElement('div');
-      el.className='cm-node'+(k.art!=='begriff'?' '+k.art:'')+(wahl===k.id||erster===k.id?' sel':'');
+      el.className='cm-node'+(k.art!=='begriff'?' '+k.art:'')+(k.art==='begriff'&&L.cmFokus!=null&&BEGR[L.cmFokus][1].includes(k.text)?' neu':'')+(wahl===k.id||erster===k.id?' sel':'');
       el.dataset.id=k.id;el.textContent=(k.art==='frage'?'? ':'')+k.text;
       el.style.left=k.x+'px';el.style.top=k.y+'px';ebene.appendChild(el);ziehbar(el,k);
     });
     kanten();einpassen();
-    stat.innerHTML='Karten: <b>'+D.knoten.length+'</b> · Verbindungen: <b>'+D.kanten.length+'</b>'+(L.done[6]?' ✔':'');
+    const fo=L.cmFokus;stat.innerHTML=(fo!=null?'Neue Begriffe aus '+(fo?'Station '+fo:'der Einführung')+': <b>'+(BEGR[fo][1].length-fehlend(fo).length)+' von '+BEGR[fo][1].length+'</b> · ':'')+'Karten: <b>'+D.knoten.length+'</b> · Verbindungen: <b>'+D.kanten.length+'</b>'+(L.done[6]?' ✔':'');
   }
   function rand(k,zx,zy){
     const el=$('[data-id="'+k.id+'"]',ebene),w=el?el.offsetWidth/2+4:50,hh=el?el.offsetHeight/2+4:16,dx=zx-k.x,dy=zy-k.y;
@@ -791,7 +819,7 @@ const CM=(()=>{
         tipp={id:k.id,z:jetzt};wahl=wahl===k.id?null:k.id;grundHinweis();zeichnen();
       }});
   }
-  return{zeige(){if(!gebaut||D!==L.cm)bauen();seite();zeichnen();setTimeout(einpassen,0)},reset(){gebaut=false}};
+  return{zeige(){if(!gebaut||D!==L.cm)bauen();grundHinweis();seite();zeichnen();setTimeout(einpassen,0)},reset(){gebaut=false}};
 })();
 
 /* ---------- Start ---------- */
